@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#d9b382">
+<title>لوحات الرمل التفاعلية</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+    --bg-primary: #f0e0c8;
+    --bg-card: #e8d3b0;
+    --bg-input: #f5e8d0;
+    --text-primary: #5a3a1a;
+    --text-gold: #8b5a2b;
+    --text-brown: #7a4a20;
+    --border-color: #b8895a;
+    --shadow-color: rgba(107,68,35,0.25);
+}
+body { font-family: 'Arial', 'Traditional Arabic', serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.6; padding: 8px; min-height: 100vh; direction: rtl; text-align: right; }
+.container { max-width: 100%; margin: 0 auto; }
+.verse-box { background: linear-gradient(160deg, #e8d3b0 0%, #d9b382 55%, #c9a575 100%); border-radius: 12px; box-shadow: 0 4px 18px rgba(184,137,90,0.35); border: 2px solid #b8895a; padding: 18px 20px; margin-bottom: 15px; text-align: center; }
+.verse-box .bism-line { font-family: 'Amiri','Traditional Arabic',serif; font-size: 18px; font-weight: 700; color: #6b4423; margin: 0 0 10px; text-shadow: 0 1px 2px rgba(255,255,255,0.4); }
+.verse-box .ayah-line { font-family: 'Amiri','Traditional Arabic',serif; font-size: 16px; line-height: 2.2; color: #4a2f12; margin: 0; direction: rtl; }
+.verse-box .ayah-line::before { content: '﴿ '; color: #8b5a2b; }
+.verse-box .ayah-line::after { content: ' ﴾'; color: #8b5a2b; }
+.tabs { display: flex; background: var(--bg-card); border-radius: 10px 10px 0 0; overflow: hidden; flex-wrap: wrap; border-bottom: 2px solid var(--border-color); margin-top: 10px; }
+.tab { flex: 1; padding: 10px 4px; text-align: center; background: var(--bg-card); color: var(--text-gold); cursor: pointer; border: none; font-size: clamp(11px,2vw,14px); font-weight: bold; transition: background 0.3s; min-width: 55px; }
+.tab:hover { background: #d9b382; color: #4a2f12; }
+.tab.active { background: var(--text-gold); color: #fff8e8; }
+.tab-content { display: none; background: var(--bg-card); padding: 15px; border-radius: 0 0 10px 10px; box-shadow: 0 4px 12px var(--shadow-color); margin-bottom: 15px; }
+.tab-content.active { display: block; }
+.question-container { background: var(--bg-card); border-radius: 10px; padding: 10px; box-shadow: 0 2px 5px var(--shadow-color); margin-bottom: 15px; border: 1px solid var(--border-color); }
+.question-input { width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: 8px; font-size: clamp(14px,3vw,18px); background: var(--bg-input); color: var(--text-primary); margin-bottom: 8px; }
+.question-input:focus { border-color: var(--text-gold); outline: none; }
+.question-input::placeholder { color: #a07040; }
+.date-time-display { font-size: clamp(12px,2.5vw,16px); color: var(--text-brown); text-align: left; }
+
+/* لوحات رملية */
+.grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 5px; max-width: 100%; margin: 0 auto;
+    background:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.3) 1px, transparent 1.5px),
+        radial-gradient(circle at 70% 60%, rgba(122,74,32,0.15) 1px, transparent 1.5px),
+        radial-gradient(circle at 40% 80%, rgba(255,255,255,0.25) 1px, transparent 1.5px),
+        radial-gradient(circle at 85% 20%, rgba(122,74,32,0.12) 1px, transparent 1.5px),
+        radial-gradient(ellipse at center, #f5e8d0 0%, #e0c49a 60%, #c9a575 100%);
+    background-size: 12px 12px, 14px 14px, 10px 10px, 16px 16px, 100% 100%;
+    padding: 6px; border-radius: 8px;
+    border: 2px solid #b8895a;
+    box-shadow: inset 0 0 12px rgba(184,137,90,0.35);
+}
+.cell {
+    background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35) 1px, transparent 1.5px),
+        radial-gradient(circle at 70% 70%, rgba(122,74,32,0.12) 1px, transparent 1.5px),
+        radial-gradient(ellipse at center, #f5e8d0 0%, #e8d3b0 70%, #d9b382 100%);
+    border: 1px solid #b8895a;
+    border-radius: 6px;
+    padding: 4px;
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.5), inset 0 -2px 3px rgba(184,137,90,0.35), 0 1px 2px rgba(122,74,32,0.2);
+}
+.fire-element { border: 2px solid #d32f2f; } .air-element { border: 2px solid #9e9e9e; }
+.water-element { border: 2px solid #1976d2; } .earth-element { border: 2px solid #8d5524; }
+.fire-dot { background: radial-gradient(circle at 35% 35%, #ff6b6b 0%, #e53935 50%, #b71c1c 100%) !important; box-shadow: 0 1px 2px rgba(0,0,0,0.4), inset -1px -1px 1px rgba(0,0,0,0.2) !important; }
+.air-dot { background: radial-gradient(circle at 35% 35%, #e0e0e0 0%, #b0b0b0 50%, #808080 100%) !important; box-shadow: 0 1px 2px rgba(0,0,0,0.4), inset -1px -1px 1px rgba(0,0,0,0.2) !important; }
+.water-dot { background: radial-gradient(circle at 35% 35%, #6b9bff 0%, #2a63e0 50%, #0033a0 100%) !important; box-shadow: 0 1px 2px rgba(0,0,0,0.4), inset -1px -1px 1px rgba(0,0,0,0.2) !important; }
+.earth-dot { background: radial-gradient(circle at 35% 35%, #c68642 0%, #8d5524 50%, #4a2208 100%) !important; box-shadow: 0 1px 2px rgba(0,0,0,0.4), inset -1px -1px 1px rgba(0,0,0,0.2) !important; }
+.cell-number { position: absolute; top: 1px; right: 1px; font-size: clamp(8px,2vw,12px); color: #6b4423; font-weight: bold; text-shadow: 0 0 2px rgba(255,255,255,0.7); }
+.figure-container { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 60%; width: 60%; margin: auto; }
+.dot-row { display: flex; justify-content: center; margin: 1px 0; }
+.dot {
+    width: clamp(5px,1.8vw,9px);
+    height: clamp(5px,1.8vw,9px);
+    background: radial-gradient(circle at 35% 35%, #a0753f 0%, #7a4a20 60%, #4a2f12 100%);
+    border-radius: 50% 45% 55% 48%;
+    margin: 0 1px;
+    box-shadow: 0 1px 2px rgba(74,47,18,0.5), inset -1px -1px 1px rgba(0,0,0,0.25);
+    transform: rotate(calc(var(--rot, 0) * 1deg));
+}
+.click-progress { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+.click-mother-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.click-mother-row .cm-label { font-size: 11.5px; font-weight: bold; color: var(--text-brown); min-width: 38px; }
+.click-line-badge { flex: 1; min-width: 56px; text-align: center; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-input); padding: 6px 4px; font-size: 11px; color: var(--text-brown); transition: all 0.15s; }
+.click-line-badge .clb-el { display: block; font-size: 9.5px; margin-bottom: 2px; }
+.click-line-badge .clb-dots { font-size: 13px; }
+.click-line-badge.active { border-color: var(--text-gold); background: #f5e8d0; color: var(--text-gold); box-shadow: 0 0 0 2px rgba(139,90,43,0.25); font-weight: bold; }
+.click-line-badge.done { border-color: #4caf50; background: #e0f0d8; color: #2e7d32; font-weight: bold; }
+.click-pad-wrap { margin-top: 10px; }
+.click-pad-label { font-size: 13px; font-weight: bold; color: var(--text-gold); margin-bottom: 8px; text-align: center; }
+.click-pad {
+    background:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.35) 1px, transparent 1.5px),
+        radial-gradient(circle at 70% 60%, rgba(122,74,32,0.15) 1px, transparent 1.5px),
+        radial-gradient(circle at 40% 80%, rgba(255,255,255,0.3) 1px, transparent 1.5px),
+        radial-gradient(ellipse at center, #f5e8d0 0%, #e0c49a 70%, #c9a575 100%);
+    background-size: 10px 10px, 13px 13px, 11px 11px, 100% 100%;
+    border: 2px dashed #b8895a;
+    border-radius: 14px;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    padding: 16px 10px;
+    transition: background 0.1s;
+    margin-bottom: 12px;
+    box-shadow: inset 0 0 16px rgba(184,137,90,0.35);
+}
+.click-pad:active { filter: brightness(0.95); }
+.click-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 280px; margin-bottom: 8px; min-height: 20px; }
+.click-dots span {
+    width: 11px; height: 11px;
+    border-radius: 50% 45% 55% 48%;
+    background: radial-gradient(circle at 35% 35%, #a0753f 0%, #7a4a20 60%, #4a2f12 100%);
+    display: inline-block;
+    box-shadow: 0 1px 2px rgba(74,47,18,0.5), inset -1px -1px 1px rgba(0,0,0,0.25);
+    transition: background 0.15s, box-shadow 0.15s;
+}
+.click-dots span.phospho {
+    background: radial-gradient(circle at 35% 35%, #b8ff90 0%, #7fff50 55%, #3ca01e 100%) !important;
+    box-shadow: 0 0 6px #7fff50, 0 0 12px rgba(127,255,80,0.6), inset -1px -1px 1px rgba(0,0,0,0.3) !important;
+}
+.click-dots span.blue {
+    background: radial-gradient(circle at 35% 35%, #90b8ff 0%, #5090ff 55%, #2050a0 100%) !important;
+    box-shadow: 0 0 6px #5090ff, 0 0 12px rgba(80,144,255,0.55), inset -1px -1px 1px rgba(0,0,0,0.3) !important;
+}
+.click-hint { font-size: 11px; color: #6b4423; text-align: center; font-weight: bold; text-shadow: 0 0 3px rgba(255,255,255,0.6); }
+.click-hint.phospho { color: #2d5a10; font-weight: bold; }
+.click-hint.blue { color: #103070; font-weight: bold; }
+.click-hint.warn { color: #8b3a00; font-weight: bold; }
+.action-buttons { display: flex; justify-content: center; gap: 10px; margin: 15px 0; flex-wrap: wrap; }
+.action-buttons button, .btn { padding: 10px 18px; background: var(--border-color); color: #fff8e8; border: none; border-radius: 5px; cursor: pointer; font-size: clamp(12px,2.5vw,16px); transition: background 0.3s; font-weight: bold; }
+.action-buttons button:hover, .btn:hover { background: var(--text-gold); color: #fff8e8; }
+.btn-gold { background: var(--text-gold); color: #fff8e8; }
+.btn-gold:hover { opacity: 0.85; background: #6b4423; }
+.data-transfer { background: #f5e8d0; padding: 10px; border-radius: 8px; margin: 10px 0; text-align: center; border: 1px dashed var(--text-gold); }
+.data-transfer p { color: var(--text-primary); }
+.data-transfer button { background: var(--text-gold); color: #fff8e8; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; margin: 3px; font-size: clamp(11px,2.5vw,14px); font-weight: bold; }
+.data-transfer button:hover { background: #6b4423; }
+.input-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 15px; }
+.input-grid input { width: 100%; padding: 8px; text-align: center; font-size: clamp(14px,3vw,18px); border: 1px solid var(--border-color); border-radius: 5px; background: var(--bg-input); color: var(--text-primary); }
+.boards-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; margin: 15px 0; }
+.board { background: var(--bg-card); border-radius: 10px; padding: 8px; box-shadow: 0 2px 5px var(--shadow-color); flex: 1 1 300px; min-width: 280px; max-width: 100%; border: 1px solid var(--border-color); }
+.board-title { text-align: center; font-size: clamp(14px,3vw,18px); font-weight: bold; margin-bottom: 10px; color: #fff8e8; background: var(--text-gold); padding: 6px; border-radius: 5px; }
+.extraction-table { width: 100%; border-collapse: collapse; background: var(--bg-input); color: var(--text-primary); margin-top: 15px; font-size: clamp(12px,2.5vw,16px); }
+.extraction-table th, .extraction-table td { border: 2px solid var(--text-gold); padding: 8px; text-align: center; }
+.extraction-table th { background: var(--text-gold); color: #fff8e8; }
+.statistics-container { margin-top: 20px; background: var(--bg-card); border-radius: 10px; padding: 10px; box-shadow: 0 2px 5px var(--shadow-color); max-width: 100%; display: none; border: 1px solid var(--border-color); }
+.statistics-title { text-align: center; font-size: clamp(18px,4vw,28px); font-weight: bold; margin-bottom: 12px; color: var(--text-gold); }
+.statistics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 10px; }
+.statistics-section { border: 1px solid var(--border-color); border-radius: 5px; padding: 6px; background: var(--bg-input); }
+.statistics-section h3 { text-align: center; margin-top: 0; margin-bottom: 8px; font-size: clamp(16px,3.5vw,22px); color: var(--text-gold); border-bottom: 1px solid var(--text-gold); padding-bottom: 5px; }
+.statistics-item { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: clamp(14px,3vw,20px); border-bottom: 1px solid rgba(139,90,43,0.15); padding-bottom: 2px; }
+.statistics-item .label { font-weight: normal; }
+.statistics-item .value { font-weight: bold; color: var(--text-gold); min-width: 25px; text-align: center; font-size: clamp(14px,3vw,22px); }
+.support-footer { background: var(--bg-card); color: var(--text-primary); padding: 15px; margin-top: 30px; border-radius: 10px; text-align: center; box-shadow: 0 -4px 12px var(--shadow-color); border-top: 1px solid var(--border-color); }
+.developer-info { margin-bottom: 10px; font-size: clamp(14px,3vw,18px); }
+.developer-info strong { color: var(--text-gold); }
+.contact-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+.contact-btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 50px; font-weight: bold; text-decoration: none; transition: all 0.3s ease; font-size: clamp(12px,2.5vw,16px); }
+.whatsapp-btn { background: #25D366; color: white; }
+.email-btn { background: #EA4335; color: white; }
+.contact-btn:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.15); }
+.ai-instruction { background: #f5e8d0; color: #5a3a1a; padding: 15px; border-radius: 8px; border-right: 4px solid #4caf50; margin-bottom: 20px; text-align: center; line-height: 1.7; border: 1px solid var(--border-color); }
+.ai-instruction h3 { color: #2e7d32; margin-bottom: 5px; font-size: 16px; }
+.tracker-mother-card { background: var(--bg-input); border: 2px solid var(--border-color); border-radius: 8px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: border-color 0.15s; }
+.tracker-mother-card.has-figure { border-color: var(--text-gold); box-shadow: 0 0 0 2px rgba(139,90,43,0.2); }
+.tracker-mother-card label { font-size: 11px; color: var(--text-gold); font-weight: bold; }
+.tracker-mother-card select { width: 100%; padding: 7px 4px; background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 5px; font-family: inherit; font-size: 12px; text-align: center; }
+.tracker-mother-card select option { background: #f5e8d0; color: #5a3a1a; }
+.tracker-mother-preview { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; background: radial-gradient(ellipse at center, #f5e8d0 0%, #e0c49a 70%, #c9a575 100%); border-radius: 4px; min-height: 34px; min-width: 34px; justify-content: center; box-shadow: inset 0 0 6px rgba(184,137,90,0.3); }
+.tracker-mother-preview .tp-row { display: flex; gap: 2px; justify-content: center; }
+.tracker-mother-preview .tp-dot { width: 6px; height: 6px; border-radius: 50% 45% 55% 48%; background: radial-gradient(circle at 35% 35%, #a0753f 0%, #7a4a20 60%, #4a2f12 100%); display: inline-block; box-shadow: 0 1px 1px rgba(74,47,18,0.45); }
+.tracker-sync-note { font-size: 10.5px; color: var(--text-brown); text-align: center; margin-top: 6px; line-height: 1.5; }
+@media (max-width: 768px) {
+    .tabs { flex-direction: column; }
+    .boards-container { flex-direction: column; align-items: center; }
+    .board { min-width: 95%; max-width: 100%; margin-bottom: 15px; }
+    .input-grid { grid-template-columns: repeat(4,1fr); gap: 5px; }
+    .statistics-grid { grid-template-columns: 1fr; }
+    .action-buttons { flex-direction: column; }
+    .contact-buttons { flex-direction: column; align-items: center; }
+    .contact-btn { width: 80%; justify-content: center; }
+}
+@media (max-width: 480px) {
+    body { padding: 3px; } .grid { gap: 3px; } .cell { padding: 2px; }
+    .dot { width: 4px; height: 4px; margin: 0 0.5px; } .dot-row { margin: 0.5px 0; }
+    #tracker-mothers { grid-template-columns: repeat(2, 1fr) !important; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="verse-box">
+        <p class="bism-line">بسم الله الرحمن الرحيم</p>
+        <p class="ayah-line">وَ عِنْدَهُ مَفاتِحُ الْغَيْبِ لا یَعْلَمُها إِلّا هُوَ وَ یَعْلَمُ ما فِی الْبَرِّ وَ الْبَحْرِ وَ ما تَسْقُطُ مِنْ وَرَقَةٍ إِلّا یَعْلَمُها وَ لا حَبَّةٍ فی ظُلُماتِ الْأَرْضِ وَ لا رَطْبٍ وَ لا یابِسٍ إِلّا فی کِتابٍ مُبینٍ</p>
+    </div>
+
+    <div class="question-container">
+        <input type="text" id="question-input" class="question-input" placeholder="✍️ اكتب سؤالك هنا...">
+        <div class="date-time-display" id="date-time-display"></div>
+    </div>
+    <div class="tabs">
+        <button class="tab active" onclick="openTab('tab1', event)">1. رسم الخط</button>
+        <button class="tab" onclick="openTab('tab2', event)">2. الاشتقاقات</button>
+        <button class="tab" onclick="openTab('tab3', event)">3. اللوحات</button>
+        <button class="tab" onclick="openTab('tab4', event)">4. تتبع النقطة</button>
+        <button class="tab" onclick="openTab('tab5', event)">5. تسير النقطة</button>
+    </div>
+
+    <div id="tab1" class="tab-content active">
+        <h2 style="color: var(--text-gold);">🔮 رسم الخط</h2>
+        <p>انقر على الكادر بالأسفل (بدون عد) لإسقاط النقاط، ثم اضغط "إنهاء هذا الخط". <strong>القاعدة: إذا بقي نقطة واحدة (فردي) = 1، وإذا لم يبق شيء (زوجي) = 2.</strong></p>
+        <div class="click-progress" id="clickProgress"></div>
+        <div class="click-pad-wrap">
+            <div class="click-pad-label" id="clickPadLabel"></div>
+            <div class="click-pad" id="clickPad">
+                <div class="click-dots" id="clickDots"></div>
+                <div class="click-hint" id="clickHint">👆 اضغط هنا</div>
+            </div>
+            <div class="action-buttons">
+                <button class="btn-gold" id="finishLineBtn">✅ إنهاء هذا الخط</button>
+                <button class="btn" id="resetClickBtn">↺ مسح وإعادة البدء</button>
+            </div>
+        </div>
+        <div class="data-transfer" style="margin-top:20px;">
+            <p>بعد إكمال 16 خطاً، انقل النتائج إلى قسم الاشتقاقات:</p>
+            <button onclick="transferToExtraction()">🔽 نقل النتائج إلى استخراج الاشتقاقات</button>
+        </div>
+    </div>
+
+    <div id="tab2" class="tab-content">
+        <h2 style="color: var(--text-gold);">🟦 استخراج الاشتقاقات الأساسية (16 عنصراً)</h2>
+        <p>أدخل 16 رقمًا (1 أو 2) سطراً بسطر، أو استخدم نتائج خط الرمل.</p>
+        <div class="extraction-container">
+            <div class="input-grid" id="extractionInputs"></div>
+            <div class="action-buttons"><button onclick="extractHousesAndMothers()">🔍 استخراج الاشتقاقات</button></div>
+            <div id="extractionResult"></div>
+            <div class="data-transfer"><p>بعد استخراج الاشتقاقات، انقل الأمهات إلى لوحة الرمل الفرعية:</p><button onclick="transferMothersToBoard()">🔼 نقل الأمهات إلى اللوحة الفرعية</button></div>
+            <div class="data-transfer"><p>الانتقال إلى لوحات الرمل والبيوت الستة عشر:</p><button onclick="openTab('tab3', event)">🔄 الذهاب إلى اللوحات</button></div>
+        </div>
+    </div>
+
+    <div id="tab3" class="tab-content">
+        <h2 style="color: var(--text-gold);">🖼️ لوحات الرمل والبيوت الستة عشر</h2>
+        <div class="boards-container">
+            <div class="board" id="main-board"><div class="board-title">لوحة الرمل الرئيسية (تسكين الدائرة)</div><div class="grid"></div></div>
+            <div class="board" id="secondary-board"><div class="board-title">لوحة الرمل الفرعية (الأمهات والمشتقات)</div><div class="grid"></div></div>
+            <div class="board" id="inner-board"><div class="board-title">لوحة باطن الرمل (الجوهر الخفي)</div><div class="grid"></div></div>
+        </div>
+        <button id="generate-inner-board" class="btn btn-gold" style="display:block;margin:15px auto;">🔵 توليد لوحة باطن الرمل</button>
+        <button onclick="openTab('tab4', event)" class="btn btn-gold" style="display:block;margin:15px auto;padding:12px 24px;font-size:clamp(16px,3.5vw,20px);">🔮 الانتقال إلى تتبع النقطة</button>
+        <div class="statistics-container" id="statistics-container">
+            <div class="statistics-title">إحصائيات اللوحة الفرعية</div>
+            <div class="statistics-grid">
+                <div class="statistics-section"><h3>إحصائيات مجموع النقاط</h3>
+                    <div class="statistics-item"><span class="label">مجموع النقاط المفردة:</span><span class="value" id="total-single-dots">0</span></div>
+                    <div class="statistics-item"><span class="label">مجموع النقاط المزدوجة:</span><span class="value" id="total-double-dots">0</span></div>
+                    <div class="statistics-item"><span class="label">المجموع الكلي للنقاط:</span><span class="value" id="total-all-dots">0</span></div>
+                </div>
+                <div class="statistics-section"><h3>إحصائيات نقاط العناصر</h3>
+                    <div class="statistics-item"><span class="label">عدد نقاط النار المفردة:</span><span class="value" id="fire-points">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد نقاط الهواء المفردة:</span><span class="value" id="air-points">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد نقاط الماء المفردة:</span><span class="value" id="water-points">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد نقاط التراب المفردة:</span><span class="value" id="earth-points">0</span></div>
+                </div>
+                <div class="statistics-section"><h3>إحصائيات أشكال العناصر</h3>
+                    <div class="statistics-item"><span class="label">عدد الأشكال النارية:</span><span class="value" id="fire-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال الهوائية:</span><span class="value" id="air-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال المائية:</span><span class="value" id="water-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال الترابية:</span><span class="value" id="earth-figures">0</span></div>
+                </div>
+                <div class="statistics-section"><h3>إحصائيات أنواع الأشكال</h3>
+                    <div class="statistics-item"><span class="label">عدد الأشكال الخارجة:</span><span class="value" id="outer-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال الداخلة:</span><span class="value" id="inner-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال المنقلبة:</span><span class="value" id="mobile-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال الثابتة:</span><span class="value" id="stable-figures">0</span></div>
+                </div>
+                <div class="statistics-section"><h3>إحصائيات السعد والنحس</h3>
+                    <div class="statistics-item"><span class="label">عدد الأشكال السعيدة:</span><span class="value" id="fortunate-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال النحيسة:</span><span class="value" id="unfortunate-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال الممتزجة سعد:</span><span class="value" id="mixed-fortunate-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال الممتزجة نحس:</span><span class="value" id="mixed-unfortunate-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال الممتزجة بين سعد ونحس:</span><span class="value" id="mixed-figures">0</span></div>
+                </div>
+                <div class="statistics-section"><h3>إحصائيات الصدق والكذب</h3>
+                    <div class="statistics-item"><span class="label">عدد الأشكال الصادقة:</span><span class="value" id="truthful-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال الكاذبة:</span><span class="value" id="false-figures">0</span></div>
+                </div>
+                <div class="statistics-section"><h3>إحصائيات الجنس</h3>
+                    <div class="statistics-item"><span class="label">عدد الأشكال المذكرة:</span><span class="value" id="masculine-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال المؤنثة:</span><span class="value" id="feminine-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد الأشكال الخنثى:</span><span class="value" id="neutral-figures">0</span></div>
+                </div>
+                <div class="statistics-section"><h3>إحصائيات الكواكب</h3>
+                    <div class="statistics-item"><span class="label">عدد أشكال الشمس:</span><span class="value" id="sun-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد أشكال القمر:</span><span class="value" id="moon-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد أشكال المريخ:</span><span class="value" id="mars-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد أشكال عطارد:</span><span class="value" id="mercury-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد أشكال المشتري:</span><span class="value" id="jupiter-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد أشكال الزهرة:</span><span class="value" id="venus-figures">0</span></div>
+                    <div class="statistics-item"><span class="label">عدد أشكال زحل:</span><span class="value" id="saturn-figures">0</span></div>
+                </div>
+                <div class="statistics-section"><h3>مفردات ومزدوجات الرمل</h3>
+                    <div class="statistics-item"><span class="label">مفردات الرمل للسؤال:</span><span class="value" id="sand-singles-name">-</span></div>
+                    <div class="statistics-item"><span class="label">مزدوجات الرمل للجواب:</span><span class="value" id="sand-doubles-name">-</span></div>
+                </div>
+                <div class="statistics-section"><h3>طرق حساب الضمير</h3>
+                    <div class="statistics-item"><span class="label">مجموع نقاط الرمل / 12:</span><span class="value" id="dameer-method1">-</span></div>
+                    <div class="statistics-item"><span class="label">حساب ابدح للأمهات:</span><span class="value" id="dameer-method2">-</span></div>
+                    <div class="statistics-item"><span class="label">قُطر الأمهات:</span><span class="value" id="dameer-method3">-</span></div>
+                    <div class="statistics-item"><span class="label">عنصر النار للأشكال:</span><span class="value" id="dameer-method4">-</span></div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 25px; margin-bottom: 10px;">
+                <button id="copy-stats-btn" class="btn btn-gold" style="padding: 12px 24px; font-size: clamp(14px, 2.5vw, 18px);">📋 نسخ الإحصائيات مع اللوحات</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab4" class="tab-content">
+        <div class="ai-instruction">
+            <h3>📌 محرك تتبع النقطة والمطلوب</h3>
+            <p>يستخرج ضمير السؤال وحكمه من نقطتي القاضي (البيت 15)، ويتتبع النقطتين إلى أصلهما، ثم يحسب المطلوب من دورة عنصر الحكم ويبحث عنه في الظاهر والباطن.</p>
+        </div>
+        <div style="background:#f5e8d0; border:2px solid var(--border-color); border-radius:10px; padding:14px; margin-bottom:14px;">
+            <h3 style="color:var(--text-gold); margin-bottom:10px; font-size:15px; text-align:center;">🔮 الأمهات الأربعة</h3>
+            <div id="tracker-mothers" style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;"></div>
+            <div class="tracker-sync-note">↻ مزامنة فورية مع لوحة الرمل الفرعية</div>
+        </div>
+        <div style="background:#f5e8d0; border:2px solid var(--border-color); border-radius:10px; padding:14px; margin-bottom:14px;">
+            <input type="text" id="tracker-q" class="question-input" placeholder="✍️ اكتب سؤالك...">
+            <div class="action-buttons">
+                <button id="tracker-run" class="btn">⚡ تتبع النقطة</button>
+                <button id="tracker-copy" class="btn">📋 نسخ التقرير</button>
+            </div>
+        </div>
+        <div id="tracker-out" style="display:none;"></div>
+    </div>
+
+    <div id="tab5" class="tab-content">
+        <iframe id="dot-walk-frame" title="تسير النقطة" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;محرك سير النقطة — رمل الأبدح&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Noto+Naskh+Arabic:wght@400;600&amp;display=swap&quot;&gt;
+&lt;style&gt;
+:root{--bg:#1a140e;--card:#221a12;--fg:#f0e6d2;--muted:#b3a68f;--border:#3d3226;--gold:#d9b25f;--good:#6fcf8e;--bad:#e8705a;--mixed:#79bde8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:&quot;Noto Naskh Arabic&quot;,serif}
+h1,h2,h3{font-family:Amiri,serif;font-weight:400;margin:0}
+header{text-align:center;padding:32px 16px;border-bottom:1px solid var(--border)}header h1{font-size:44px}
+.gold{color:var(--gold)}.muted{color:var(--muted)}.good{color:var(--good)}.bad{color:var(--bad)}.mixed{color:var(--mixed)}
+.wrap{max-width:1150px;margin:auto;padding:28px 16px;display:grid;gap:24px;grid-template-columns:330px minmax(0,1fr)}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+label{display:block;margin-bottom:14px;font-size:14px;color:var(--muted)}
+input,select{width:100%;margin-top:4px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--gold);color:var(--bg);border:0;border-radius:6px;padding:8px 16px;font:inherit;cursor:pointer}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.dots{display:flex;flex-direction:column;align-items:center;gap:4px}.dots div{display:flex;gap:7px}.dots span{width:7px;height:7px;border-radius:50%;background:currentColor}
+.verdict{border-color:#d9b25f66}.verdict h2{font-size:28px;margin-top:6px}
+.step{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-bottom:8px;padding:12px}
+.num{width:40px;height:40px;border-radius:50%;border:1px solid #d9b25f88;display:flex;align-items:center;justify-content:center;color:var(--gold);font-family:Amiri}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}@media(max-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;text-align:center;font-size:11px}.cell.on{border-color:var(--gold);background:#d9b25f1a}
+.ans{font-family:Amiri;font-size:26px;margin-top:14px;padding:14px;border:1px solid #d9b25f66;background:#d9b25f1a;border-radius:8px}.ans small{font-size:18px}p{margin:4px 0}ul{padding-inline-start:18px;line-height:1.9}
+.rule{background:#d9b25f0d;border:1px dashed #d9b25f66;padding:12px;border-radius:8px;font-size:14px;line-height:1.9}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;p class=&quot;gold&quot;&gt;رمل الأبدح&lt;/p&gt;&lt;h1&gt;محرك سير النقطة&lt;/h1&gt;&lt;p class=&quot;muted&quot;&gt;البيت الرئيسي ← التكرار ← الغشتار. حتى خمس خطوات، حتى البيت المكرر.&lt;/p&gt;&lt;/header&gt;
+&lt;div class=&quot;wrap&quot;&gt;
+  &lt;section class=&quot;card&quot;&gt;
+    &lt;label&gt;السؤال (اختياري)&lt;input id=&quot;q&quot; placeholder=&quot;مثلاً: هل يتم الزواج؟&quot;&gt;&lt;/label&gt;
+    &lt;label&gt;البيت الرئيسي للسؤال&lt;select id=&quot;start&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+    &lt;div class=&quot;mrow&quot; style=&quot;margin-bottom:12px&quot;&gt;&lt;span class=&quot;muted&quot;&gt;الأمهات الأربع&lt;/span&gt;&lt;button id=&quot;cast&quot;&gt;اضرب الرمل&lt;/button&gt;&lt;/div&gt;
+    &lt;div id=&quot;mothers&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;rule&quot;&gt;&lt;b class=&quot;gold&quot;&gt;القاعدة من الصورة:&lt;/b&gt;&lt;br&gt;1 - البيت الرئيسي هو بيت موضوع السؤال.&lt;br&gt;2 - التكرار: أي بيت يظهر فيه نفس الشكل يرتبط بالموضوع.&lt;br&gt;3 - الغشتار: ننتقل من الشكل إلى بيته في الأبدح، ونكرر حتى البيت المكرر، حتى 5 خطوات.&lt;br&gt;4 - الشكل المستقر في بيته الخاص يكون قوياً.&lt;/div&gt;
+  &lt;/section&gt;
+  &lt;div style=&quot;min-width:0&quot;&gt;
+    &lt;section class=&quot;card verdict&quot; id=&quot;verdict&quot;&gt;&lt;/section&gt;
+    &lt;h3 style=&quot;margin:22px 0 10px&quot;&gt;مسار النقطة — الغشتار&lt;/h3&gt;&lt;div id=&quot;path&quot;&gt;&lt;/div&gt;
+    &lt;h3 style=&quot;margin:22px 0 10px&quot;&gt;التخت (البيوت الستة عشر)&lt;/h3&gt;&lt;div class=&quot;grid&quot; id=&quot;chart&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+const ABDAH=[&quot;لحيان&quot;,&quot;حمرة&quot;,&quot;نصرة الخارج&quot;,&quot;بياض&quot;,&quot;قبض الخارج&quot;,&quot;اجتماع&quot;,&quot;عتبة الخارج&quot;,&quot;انكيس&quot;,&quot;عقلة&quot;,&quot;قبض الداخل&quot;,&quot;فرح&quot;,&quot;نصرة الداخل&quot;,&quot;نقي الخد&quot;,&quot;عتبة الداخل&quot;,&quot;طريق&quot;,&quot;جماعة&quot;];
+const VAL=[1,2,4,8];
+const abdahOf=r=&gt;{const v=r.reduce((s,x,i)=&gt;s+(x===1?VAL[i]:0),0);return v||16};
+const rowsOf=f=&gt;{const n=ABDAH.indexOf(f)+1,v=n===16?0:n;return VAL.map(b=&gt;v&amp;b?1:2)};
+const figureOf=r=&gt;ABDAH[abdahOf(r)-1];
+const FORTUNE={&quot;لحيان&quot;:&quot;سعد&quot;,&quot;نصرة الداخل&quot;:&quot;سعد&quot;,&quot;فرح&quot;:&quot;سعد&quot;,&quot;نصرة الخارج&quot;:&quot;سعد&quot;,&quot;قبض الداخل&quot;:&quot;سعد&quot;,&quot;عتبة الداخل&quot;:&quot;سعد&quot;,
+&quot;حمرة&quot;:&quot;نحس&quot;,&quot;قبض الخارج&quot;:&quot;نحس&quot;,&quot;عقلة&quot;:&quot;نحس&quot;,&quot;انكيس&quot;:&quot;نحس&quot;,&quot;نقي الخد&quot;:&quot;نحس&quot;,&quot;عتبة الخارج&quot;:&quot;نحس&quot;,
+&quot;اجتماع&quot;:&quot;ممتزج&quot;,&quot;بياض&quot;:&quot;ممتزج&quot;,&quot;طريق&quot;:&quot;ممتزج&quot;,&quot;جماعة&quot;:&quot;ممتزج&quot;};
+const stabilityOf=f=&gt;f===&quot;انكيس&quot;?&quot;منقلب&quot;:(rowsOf(f)[0]===2?&quot;ثابت&quot;:&quot;منقلب&quot;);
+const HOUSES=[[&quot;السائل&quot;,&quot;أنت نفسك، حالك، نيتك، جسدك&quot;],[&quot;المال&quot;,&quot;مالك، رزقك، ما تملكه، ما تخسره&quot;],[&quot;الإخوة&quot;,&quot;إخوتك، أقاربك القريبون، رسائلك، سفرك القصير&quot;],[&quot;الأب والأرض&quot;,&quot;أبوك، بيتك، أرضك، أصلك، نهايتك&quot;],[&quot;الولد&quot;,&quot;ولدك، فرحك، حبك، لعبك، اجتماعك&quot;],[&quot;المرض والخدم&quot;,&quot;مرضك، خادمك، عملك اليومي، عدوك الصغير&quot;],[&quot;الزواج والشريك&quot;,&quot;زوجتك، شريكك، خصمك في المحكمة، الرجوع&quot;],[&quot;الخطر والموت والإرث&quot;,&quot;خطرك، موتك، مال الميت، دينك، خوفك&quot;],[&quot;السفر والغربة&quot;,&quot;سفرك البعيد، غربتك، طردك، هجرتك&quot;],[&quot;الملك والمنصب&quot;,&quot;شغلك، منصبك، سلطتك، سمعتك&quot;],[&quot;الأصدقاء والرجاء&quot;,&quot;أصدقاؤك، أمنيتك، رجاؤك&quot;],[&quot;العدو والغيب&quot;,&quot;عدوك الخفي، سجنك، غيبك، ما لا تراه&quot;],[&quot;الرأي والفكر&quot;,&quot;رأيك، فكرك، مشورتك، قرارك&quot;],[&quot;النتيجة والخاتمة&quot;,&quot;ما سيحصل في النهاية، عاقبة الأمر&quot;],[&quot;الطريق&quot;,&quot;طريقك، وسيلتك، كيف تصل&quot;],[&quot;القاضي&quot;,&quot;الحكم النهائي، الشاهد الأكبر&quot;]];
+const combine=(a,b)=&gt;[0,1,2,3].map(i=&gt;a[i]===b[i]?2:1);
+function buildChart(mothers){const m=mothers.map(rowsOf);const d=[0,1,2,3].map(r=&gt;[0,1,2,3].map(k=&gt;m[k][r]));
+const n=[combine(m[0],m[1]),combine(m[2],m[3]),combine(d[0],d[1]),combine(d[2],d[3])];const w=[combine(n[0],n[1]),combine(n[2],n[3])];
+const j=combine(w[0],w[1]),r=combine(j,m[0]);return [...m,...d,...n,...w,j,r].map(figureOf)}
+const MAX_STEPS=5;
+function walk(chart,start){
+  const steps=[],seen=new Set();let h=start;
+  for(;;){
+    const f=chart[h-1],next=ABDAH.indexOf(f)+1;
+    const isStrong = next===h; // الشكل مستقر في بيته الخاص = قوي
+    steps.push({house:h,figure:f,fortune:FORTUNE[f],stability:stabilityOf(f),next,isStrong});
+    seen.add(h);
+    if(seen.has(next)) return {steps,stop:&quot;تكرار&quot;,repeated:next};
+    if(steps.length&gt;=MAX_STEPS) return {steps,stop:&quot;عدد&quot;};
+    h=next;
+  }
+}
+const MEANING={&quot;لحيان&quot;:&quot;خير ويسر وقبول&quot;,&quot;نصرة الداخل&quot;:&quot;نصرة وعون من الداخل&quot;,&quot;فرح&quot;:&quot;فرح وسرور&quot;,&quot;نصرة الخارج&quot;:&quot;نصرة تأتي من الخارج&quot;,&quot;قبض الداخل&quot;:&quot;كسب وأخذ وتحصيل&quot;,&quot;عتبة الداخل&quot;:&quot;دخول وبداية خير&quot;,&quot;حمرة&quot;:&quot;غضب وخصام&quot;,&quot;قبض الخارج&quot;:&quot;خسارة وضياع ما في اليد&quot;,&quot;عقلة&quot;:&quot;تعطيل وعقدة وتأخير&quot;,&quot;انكيس&quot;:&quot;حبس وحزن وانقطاع&quot;,&quot;نقي الخد&quot;:&quot;فراغ ونقص وخيبة&quot;,&quot;عتبة الخارج&quot;:&quot;خروج وانتهاء وابتعاد&quot;,&quot;اجتماع&quot;:&quot;جمع ولقاء نصفه خير ونصفه شر&quot;,&quot;بياض&quot;:&quot;صفاء ظاهر وأمر غير مكتمل&quot;,&quot;طريق&quot;:&quot;حركة وتنقل وتغيّر&quot;,&quot;جماعة&quot;:&quot;ناس كثيرون وأمر مشترك&quot;};
+const PASS=[&quot;يبدأ الأمر منك أنت ومن حالك ونيتك&quot;,&quot;يدخل المال والرزق في الأمر&quot;,&quot;يتدخل الإخوة والأقارب أو تأتي رسائل&quot;,&quot;يرجع الأمر إلى البيت والأهل والأصل&quot;,&quot;يمر على الولد والحب والفرح&quot;,&quot;يمر على تعب ومرض أو عمل يومي&quot;,&quot;يمر على الزواج والشريك&quot;,&quot;يمر على خطر وخوف&quot;,&quot;يمر على سفر وبُعد وغربة&quot;,&quot;يمر على منصب وسمعة&quot;,&quot;يمر على أصدقاء ورجاء وأمنية&quot;,&quot;يمر على عدو خفي وأمر غائب لا تراه&quot;,&quot;يمر على رأي ومشورة وقرار&quot;,&quot;يصل إلى النتيجة والعاقبة&quot;,&quot;يمر على الطريق والوسيلة&quot;,&quot;يصل إلى القاضي والحكم الأكبر&quot;];
+
+function reading(chart,w,start,question){
+  const last=w.steps[w.steps.length-1];
+  const t={&quot;سعد&quot;:0,&quot;نحس&quot;:0,&quot;ممتزج&quot;:0}; w.steps.forEach(s=&gt;t[s.fortune]++);
+  const path=t[&quot;سعد&quot;]&gt;t[&quot;نحس&quot;]+t[&quot;ممتزج&quot;]?&quot;أغلب الطريق خير&quot;:t[&quot;نحس&quot;]&gt;t[&quot;سعد&quot;]+t[&quot;ممتزج&quot;]?&quot;أغلب الطريق شر&quot;:&quot;الطريق مختلط&quot;;
+  const fx=last.stability===&quot;ثابت&quot;;
+  const end=last.fortune===&quot;سعد&quot;?(fx?&quot;تنتهي القصة بخير ثابت يبقى.&quot;:&quot;تنتهي بخير، لكنه يتحرك ولا يدوم.&quot;):last.fortune===&quot;نحس&quot;?(fx?&quot;تنتهي بشرّ ثابت واقف.&quot;:&quot;تنتهي بشرّ يتحرك وينقطع ولا يثبت.&quot;):(fx?&quot;تنتهي واقفة معلّقة، لا تتقدم ولا تتأخر.&quot;:&quot;تنتهي نصف خير ونصف شر، متقلبة.&quot;);
+  const closure=w.stop===&quot;تكرار&quot;?&quot;توقف بالتكرار: الحكم قوي ومغلق.&quot;:&quot;توقف بالعدد: الحكم مفتوح لكنه انتهى عند آخر بيت.&quot;;
+  const answer=last.fortune===&quot;سعد&quot;?(fx?&quot;نعم&quot;:&quot;نعم، لكن لا يدوم&quot;):last.fortune===&quot;نحس&quot;?(fx?&quot;لا&quot;:&quot;لا، والعائق يزول&quot;):(fx?&quot;معلّق&quot;:&quot;نصف نصف&quot;);
+  const summary={&quot;نعم&quot;:&quot;نعم، يتحقق ويثبت.&quot;,&quot;نعم، لكن لا يدوم&quot;:&quot;يتحقق، لكنه يتحرك ولا يدوم طويلاً.&quot;,&quot;لا&quot;:&quot;لا، الأمر مسدود والعائق ثابت.&quot;,&quot;لا، والعائق يزول&quot;:&quot;لا في الوقت الحاضر، والشر متحرك قد ينقطع.&quot;,&quot;معلّق&quot;:&quot;الأمر واقف معلّق، لا يتحقق كاملاً ولا يضيع كاملاً.&quot;,&quot;نصف نصف&quot;:&quot;نصف نصف، الأمر متقلب بين الخير والشر.&quot;}[answer];
+
+  // --- 1: البيت الرئيسي ---
+  const mainFig=chart[start-1];
+  const mainLine=`&lt;li&gt;&lt;b&gt;1 - البيت الرئيسي (${start} - ${HOUSES[start-1][0]}):&lt;/b&gt; فيه &lt;b&gt;${mainFig}&lt;/b&gt; — ${MEANING[mainFig]}، ${FORTUNE[mainFig]} و${stabilityOf(mainFig)}. هذا هو موضوع سؤالك، ومنه يبدأ كل شيء.&lt;/li&gt;`;
+
+  // --- 2: التكرار ---
+  const repeats=chart.map((f,i)=&gt;f===mainFig?i+1:null).filter(x=&gt;x!==null &amp;&amp; x!==start);
+  let repLine;
+  if(repeats.length===0) repLine=`&lt;li&gt;&lt;b&gt;2 - التكرار:&lt;/b&gt; شكل البيت الرئيسي لم يتكرر في أي بيت آخر. موضوعك قائم بنفسه، لا يرتبط ببيت آخر.&lt;/li&gt;`;
+  else {
+    const fast=repeats.some(h=&gt;h&gt;=1&amp;&amp;h&lt;=4)?&quot; &lt;b&gt;وتكراره في الأمهات (1 إلى 4) علامة على السرعة.&lt;/b&gt;&quot;:&quot;&quot;;
+    repLine=`&lt;li&gt;&lt;b&gt;2 - التكرار:&lt;/b&gt; شكل البيت الرئيسي &lt;b&gt;${mainFig}&lt;/b&gt; تكرر في ${repeats.map(h=&gt;`بيت ${h} (${HOUSES[h-1][0]})`).join(&quot; و &quot;)}. يعني موضوعك مرتبط بهذه البيوت أيضاً.${fast}&lt;/li&gt;`;
+  }
+
+  // --- 3: الغشتار ---
+  const story=w.steps.map((s,i)=&gt;`${i===0?&quot;في البداية&quot;:i===w.steps.length-1?&quot;وأخيراً&quot;:&quot;ثم&quot;} ${PASS[s.house-1]} (بيت ${s.house})، ووجد فيه ${s.figure}: ${MEANING[s.figure]}، ${s.fortune===&quot;سعد&quot;?&quot;وهذا خير&quot;:s.fortune===&quot;نحس&quot;?&quot;وهذا شر&quot;:&quot;وهذا نصف خير ونصف شر&quot;}، ${s.stability===&quot;ثابت&quot;?&quot;يثبت ويبقى&quot;:&quot;يتحرك ولا يدوم&quot;}.${s.isStrong?&quot; &lt;b&gt;هذا الشكل مستقر في بيته الخاص، فهو قوي.&lt;/b&gt;&quot;:&quot;&quot;}`).join(&quot;&lt;/li&gt;&lt;li&gt;&quot;);
+  const gashtarLine=`&lt;li&gt;&lt;b&gt;3 - الغشتار (سير النقطة):&lt;/b&gt; البيوت التي تمر بها هي الأماكن التي يجد فيها الشخص طريقه:&lt;ol style=&quot;line-height:1.9&quot;&gt;&lt;li&gt;${story}&lt;/li&gt;&lt;/ol&gt;&lt;/li&gt;`;
+
+  // --- الربط ---
+  const H=HOUSES[last.house-1], S=HOUSES[start-1];
+  const link=last.house===start?`رجع الأمر إلى بيت السؤال نفسه (${S[0]})، فالجواب يخص ${S[0]} مباشرة.`:`بدأ السؤال من بيت ${start} (${S[0]}) وانتهى في بيت ${last.house} (${H[0]})، فمصير الأمر مرتبط بـ: ${H[1]}.`;
+
+  return {last,t,path,end,closure,answer,summary,mainLine,repLine,gashtarLine,link};
+}
+
+const $=id=&gt;document.getElementById(id);
+const tone=f=&gt;({&quot;سعد&quot;:&quot;good&quot;,&quot;نحس&quot;:&quot;bad&quot;,&quot;ممتزج&quot;:&quot;mixed&quot;})[FORTUNE[f]];
+const dots=f=&gt;`&lt;div class=&quot;dots ${tone(f)}&quot;&gt;${rowsOf(f).map(r=&gt;`&lt;div&gt;${&quot;&lt;span&gt;&lt;/span&gt;&quot;.repeat(r)}&lt;/div&gt;`).join(&quot;&quot;)}&lt;/div&gt;`;
+let mothers=[&quot;لحيان&quot;,&quot;حمرة&quot;,&quot;بياض&quot;,&quot;فرح&quot;];
+$(&quot;start&quot;).innerHTML=HOUSES.map((h,i)=&gt;`&lt;option value=&quot;${i+1}&quot; ${i===6?&quot;selected&quot;:&quot;&quot;}&gt;${i+1} — ${h[0]}&lt;/option&gt;`).join(&quot;&quot;);
+const MN=[&quot;الأم الأولى&quot;,&quot;الأم الثانية&quot;,&quot;الأم الثالثة&quot;,&quot;الأم الرابعة&quot;];
+function renderMothers(){$(&quot;mothers&quot;).innerHTML=mothers.map((m,i)=&gt;`&lt;label class=&quot;mrow&quot;&gt;&lt;span&gt;${MN[i]}&lt;select data-i=&quot;${i}&quot;&gt;${ABDAH.map((f,k)=&gt;`&lt;option ${f===m?&quot;selected&quot;:&quot;&quot;}&gt;${f}&lt;/option&gt;`).join(&quot;&quot;)}&lt;/select&gt;&lt;/span&gt;${dots(m)}&lt;/label&gt;`).join(&quot;&quot;);
+$(&quot;mothers&quot;).querySelectorAll(&quot;select&quot;).forEach(s=&gt;s.onchange=()=&gt;{mothers[+s.dataset.i]=s.value;render()})}
+function render(){renderMothers();const chart=buildChart(mothers),start=+$(&quot;start&quot;).value,w=walk(chart,start),v=reading(chart,w,start,$(&quot;q&quot;).value.trim()),L=v.last,H=HOUSES[L.house-1],q=$(&quot;q&quot;).value.trim();
+$(&quot;verdict&quot;).innerHTML=`&lt;p class=&quot;gold&quot;&gt;الحكم النهائي${q?&quot; — &quot;+q:&quot;&quot;}&lt;/p&gt;&lt;h2&gt;وقف عند بيت ${L.house} — ${H[0]}، وفيه &lt;span class=&quot;${tone(L.figure)}&quot;&gt;${L.figure}&lt;/span&gt;&lt;/h2&gt;
+&lt;p class=&quot;muted&quot;&gt;${L.fortune} و${L.stability} · ${H[1]}&lt;/p&gt;&lt;p class=&quot;ans&quot;&gt;&lt;span class=&quot;${tone(L.figure)}&quot;&gt;${v.answer}&lt;/span&gt; — &lt;small&gt;جواب ${q?`«${q}»`:&quot;سؤالك&quot;}: ${v.summary}&lt;/small&gt;&lt;/p&gt;&lt;h3 style=&quot;margin-top:14px&quot;&gt;القراءة الكلية — من الصورة&lt;/h3&gt;&lt;ol style=&quot;line-height:1.9&quot;&gt;${v.mainLine}${v.repLine}${v.gashtarLine}&lt;/ol&gt;&lt;ul class=&quot;muted&quot;&gt;&lt;li&gt;${v.link}&lt;/li&gt;&lt;li&gt;${v.end}&lt;/li&gt;&lt;li&gt;${v.closure}${w.repeated?` (تكرر بيت ${w.repeated})`:&quot;&quot;}&lt;/li&gt;&lt;li&gt;${v.path}: ${v.t[&quot;سعد&quot;]} سعد، ${v.t[&quot;نحس&quot;]} نحس، ${v.t[&quot;ممتزج&quot;]} ممتزج.&lt;/li&gt;&lt;/ul&gt;`;
+$(&quot;path&quot;).innerHTML=w.steps.map((s,i)=&gt;`&lt;div class=&quot;card step&quot;&gt;&lt;span class=&quot;num&quot;&gt;${s.house}&lt;/span&gt;&lt;div&gt;&lt;p&gt;بيت ${s.house} — ${HOUSES[s.house-1][0]}: &lt;span class=&quot;${tone(s.figure)}&quot;&gt;${s.figure}&lt;/span&gt; ${s.isStrong?&quot;&lt;b class=&#x27;gold&#x27;&gt;★ قوي - في بيته&lt;/b&gt;&quot;:&quot;&quot;}&lt;/p&gt;
+&lt;p class=&quot;muted&quot; style=&quot;font-size:14px&quot;&gt;${s.fortune}، ${s.stability} · ${s.figure} في الأبدح = ${s.next} ${i===w.steps.length-1?(w.stop===&quot;تكرار&quot;?&quot;← تكرر، توقف&quot;:&quot;← بلغ خمسة أقدام، توقف&quot;):&quot;← اذهب لبيت &quot;+s.next}&lt;/p&gt;&lt;/div&gt;${dots(s.figure)}&lt;/div&gt;`).join(&quot;&quot;);
+const on=new Set(w.steps.map(s=&gt;s.house));
+$(&quot;chart&quot;).innerHTML=chart.map((f,i)=&gt;`&lt;div class=&quot;card cell ${on.has(i+1)?&quot;on&quot;:&quot;&quot;}&quot; title=&quot;${HOUSES[i][1]}&quot;&gt;&lt;span class=&quot;muted&quot;&gt;${i+1}&lt;/span&gt;${dots(f)}&lt;span&gt;${f}&lt;/span&gt;&lt;span class=&quot;muted&quot; style=&quot;font-size:10px&quot;&gt;${stabilityOf(f)}&lt;/span&gt;&lt;/div&gt;`).join(&quot;&quot;)}
+$(&quot;cast&quot;).onclick=()=&gt;{mothers=mothers.map(()=&gt;ABDAH[Math.floor(Math.random()*16)]);render()};
+$(&quot;start&quot;).onchange=render;$(&quot;q&quot;).oninput=render;render();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;" style="width:100%; height:1600px; border:2px solid var(--border-color); border-radius:10px; display:block; background:#1a140e;" onload="fitDotFrame()"></iframe>
+    </div>
+    </div>
+
+    <div class="support-footer">
+        <div class="developer-info"><p><strong>برمجة أج آجمار - موريتانيا</strong></p><p>📱 0022226361821</p><p>📧 ajeajmar66@gmail.com</p></div>
+        <div class="contact-buttons">
+            <a href="https://wa.me/22226361821" class="contact-btn whatsapp-btn" target="_blank"><span>💬 واتساب</span></a>
+            <a href="mailto:ajeajmar66@gmail.com" class="contact-btn email-btn"><span>📧 بريد إلكتروني</span></a>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============ الأشكال الـ16 (ترتيب دائرة ابدح حسب المرجع) ============
+const geomancyFigures = [
+    { id:0,  pattern:[1,2,2,2], element:'fire',  type:'outer',  fortune:'fortunate',   truth:'truthful', gender:'masculine',         planet:'jupiter', arabicName:'لحيان' },
+    { id:1,  pattern:[2,1,2,2], element:'air',   type:'stable', fortune:'unfortunate', truth:'false',    gender:'masculine',         planet:'mars',    arabicName:'حمرة' },
+    { id:2,  pattern:[1,1,2,2], element:'fire',  type:'outer',  fortune:'fortunate',   truth:'false',    gender:'masculine',         planet:'sun',     arabicName:'نصرة خارجة' },
+    { id:3,  pattern:[2,2,1,2], element:'water', type:'stable', fortune:'fortunate',   truth:'truthful', gender:'feminine',          planet:'moon',    arabicName:'بياض' },
+    { id:4,  pattern:[1,2,1,2], element:'fire',  type:'outer',  fortune:'unfortunate', truth:'false',    gender:'masculine',         planet:'head',    arabicName:'قبض خارج' },
+    { id:5,  pattern:[2,1,1,2], element:'air',   type:'stable', fortune:'mixed',       truth:'truthful', gender:'neutral-masculine', planet:'mercury', arabicName:'اجتماع' },
+    { id:6,  pattern:[1,1,1,2], element:'fire',  type:'outer',  fortune:'unfortunate', truth:'false',    gender:'masculine',         planet:'tail',    arabicName:'عتبة خارجة' },
+    { id:7,  pattern:[2,2,2,1], element:'earth', type:'inner',  fortune:'unfortunate', truth:'false',    gender:'feminine',          planet:'saturn',  arabicName:'أنكيس' },
+    { id:8,  pattern:[1,2,2,1], element:'earth', type:'mobile', fortune:'unfortunate', truth:'false',    gender:'masculine',         planet:'saturn',  arabicName:'عقلة' },
+    { id:9,  pattern:[2,1,2,1], element:'earth', type:'inner',  fortune:'fortunate',   truth:'false',    gender:'feminine',          planet:'sun',     arabicName:'قبض داخل' },
+    { id:10, pattern:[1,1,2,1], element:'air',   type:'mobile', fortune:'fortunate',   truth:'truthful', gender:'masculine',         planet:'venus',   arabicName:'فرح' },
+    { id:11, pattern:[2,2,1,1], element:'water', type:'inner',  fortune:'fortunate',   truth:'truthful', gender:'feminine',          planet:'jupiter', arabicName:'نصرة داخل' },
+    { id:12, pattern:[1,2,1,1], element:'water', type:'mobile', fortune:'unfortunate', truth:'false',    gender:'feminine',          planet:'mars',    arabicName:'نقي خد' },
+    { id:13, pattern:[2,1,1,1], element:'air',   type:'inner',  fortune:'fortunate',   truth:'truthful', gender:'feminine',          planet:'venus',   arabicName:'عتبة داخل' },
+    { id:14, pattern:[1,1,1,1], element:'water', type:'mobile', fortune:'fortunate',   truth:'truthful', gender:'feminine',          planet:'moon',    arabicName:'طريق' },
+    { id:15, pattern:[2,2,2,2], element:'earth', type:'stable', fortune:'mixed',       truth:'truthful', gender:'neutral-masculine', planet:'mercury', arabicName:'جماعة' }
+];
+
+let ramlResults = new Array(16).fill(null);
+let extractionData = {};
+let capturedDateTime = null;
+
+function openTab(tabId, evt) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => {
+        t.classList.remove('active');
+        const m = (t.getAttribute('onclick') || '').match(/openTab\(\s*['"]([^'"]+)['"]/);
+        if (m && m[1] === tabId) t.classList.add('active');
+    });
+    const content = document.getElementById(tabId);
+    if (content) content.classList.add('active');
+
+    if (tabId === 'tab4') {
+        syncTrackerFromBoard();
+        const mainQ = document.getElementById('question-input').value;
+        const trackerQ = document.getElementById('tracker-q');
+        if (trackerQ && !trackerQ.value && mainQ) trackerQ.value = mainQ;
+    }
+    if (tabId === 'tab5') { setTimeout(fitDotFrame, 50); }
+}
+
+// ============ رسم الخط ============
+let clickMothers = [[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]];
+let clickM = 0, clickR = 0, clickTaps = 0;
+let prevLineTaps = -1;
+const elementByRow = ['نار','هواء','ماء','تراب'];
+
+function resetClickCast(){
+    clickMothers = [[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]];
+    clickM = 0; clickR = 0; clickTaps = 0;
+    prevLineTaps = -1;
+    document.getElementById('clickPad').style.pointerEvents = 'auto';
+    document.getElementById('clickPad').style.opacity = 1;
+    document.getElementById('finishLineBtn').disabled = false;
+    ramlResults.fill(null);
+    renderClickProgress();
+    renderClickPad();
+}
+
+function renderClickProgress(){
+    let html = '';
+    for(let m = 0; m < 4; m++){
+        html += `<div class="click-mother-row"><span class="cm-label">الأم ${m + 1}</span>`;
+        for(let r = 0; r < 4; r++){
+            const val = clickMothers[m][r];
+            const isDone = val !== null;
+            const isActive = (!isDone && m === clickM && r === clickR);
+            let cls = 'click-line-badge';
+            if(isDone) cls += ' done';
+            else if(isActive) cls += ' active';
+            const dotsTxt = isDone ? (val === 1 ? '•' : '••') : '—';
+            html += `<div class="${cls}"><span class="clb-el">${elementByRow[r]}</span><span class="clb-dots">${dotsTxt}</span></div>`;
+        }
+        html += `</div>`;
+    }
+    document.getElementById('clickProgress').innerHTML = html;
+}
+
+function renderClickPad(){
+    clickTaps = 0;
+    document.getElementById('clickDots').innerHTML = '';
+    if(clickM < 4){
+        document.getElementById('clickPadLabel').textContent = `الأم ${clickM + 1} — خط ${elementByRow[clickR]} (${clickM * 4 + clickR + 1} من 16)`;
+        updateClickStatus();
+    }
+}
+
+function getDotColorClass(){
+    if(clickTaps < 12) return '';
+    if(prevLineTaps === -1) return 'phospho';
+    if(clickTaps > prevLineTaps) return 'blue';
+    return 'phospho';
+}
+
+function renderClickDotsVisual(){
+    const cls = getDotColorClass();
+    const attr = cls ? ` class="${cls}"` : '';
+    let html = '';
+    for(let i = 0; i < clickTaps; i++) html += `<span${attr}></span>`;
+    document.getElementById('clickDots').innerHTML = html;
+}
+
+function updateClickStatus(){
+    const hint = document.getElementById('clickHint');
+    if(!hint) return;
+    if(clickTaps === 0){
+        let msg = '👆 اضغط هنا';
+        if(prevLineTaps !== -1) msg += ` — السابق: ${prevLineTaps} نقطة، يجب تجاوزها`;
+        hint.textContent = msg;
+        hint.className = 'click-hint';
+        return;
+    }
+    if(clickTaps < 12){
+        hint.textContent = `${clickTaps} نقطة — تحتاج ${12 - clickTaps} أخرى للوصول إلى 12`;
+        hint.className = 'click-hint';
+        return;
+    }
+    if(prevLineTaps === -1){
+        hint.textContent = `✅ ${clickTaps} نقطة — بلغت الحد (هذا السطر الأول)`;
+        hint.className = 'click-hint phospho';
+        return;
+    }
+    if(clickTaps > prevLineTaps){
+        hint.textContent = `✅ ${clickTaps} نقطة — أطول من السابق (${prevLineTaps}) — جاهز`;
+        hint.className = 'click-hint blue';
+        return;
+    }
+    hint.textContent = `⚠️ ${clickTaps} نقطة — تحتاج ${prevLineTaps - clickTaps + 1} أكثر لتتجاوز السابق (${prevLineTaps})`;
+    hint.className = 'click-hint warn';
+}
+
+document.getElementById('clickPad').addEventListener('click', () => {
+    if(clickM >= 4) return;
+    clickTaps++;
+    renderClickDotsVisual();
+    updateClickStatus();
+});
+
+document.getElementById('finishLineBtn').addEventListener('click', () => {
+    if(clickM >= 4) return;
+    if(clickTaps === 0){ alert('اضغط على الكادر أولاً'); return; }
+    const reduced = (clickTaps % 2 === 1) ? 1 : 2;
+    clickMothers[clickM][clickR] = reduced;
+    prevLineTaps = clickTaps;
+    clickR++;
+    if(clickR >= 4){
+        clickR = 0; clickM++;
+        prevLineTaps = -1;
+    }
+    if(clickM >= 4){ finishClickCast(); }
+    else { renderClickProgress(); renderClickPad(); }
+});
+
+document.getElementById('resetClickBtn').addEventListener('click', resetClickCast);
+
+function finishClickCast(){
+    capturedDateTime = getCurrentDateTime();
+    document.getElementById('date-time-display').textContent = capturedDateTime;
+    let idx = 0;
+    for(let m=0; m<4; m++){ for(let r=0; r<4; r++){ ramlResults[idx++] = clickMothers[m][r]; } }
+    document.getElementById('clickPadLabel').textContent = 'تم تسجيل 16 خطاً ✅';
+    document.getElementById('clickHint').textContent = '✅ اكتمل الرسم';
+    document.getElementById('clickHint').className = 'click-hint';
+    document.getElementById('clickPad').style.pointerEvents = 'none';
+    document.getElementById('clickPad').style.opacity = 0.5;
+    document.getElementById('finishLineBtn').disabled = true;
+    renderClickProgress();
+    alert('✅ اكتمل رسم الخط');
+}
+
+function transferToExtraction() {
+    if (ramlResults.includes(null)) { alert("أكمل رسم الخط أولاً"); return; }
+    for (let i = 1; i <= 16; i++) {
+        const input = document.getElementById('n' + i);
+        if (input) input.value = ramlResults[i - 1];
+    }
+    openTab('tab2', null);
+    alert("تم نقل النتائج");
+}
+
+(function() {
+    const extractionInputs = document.getElementById('extractionInputs');
+    for (let i = 1; i <= 16; i++) {
+        const input = document.createElement('input');
+        input.type = 'number'; input.min = '1'; input.max = '2';
+        input.id = 'n' + i; input.placeholder = i;
+        extractionInputs.appendChild(input);
+    }
+})();
+
+// ============ الاشتقاقات ============
+function multiplyDots(d1, d2) {
+    if (d1 === 1 && d2 === 1) return 2;
+    if (d1 === 2 && d2 === 2) return 2;
+    return 1;
+}
+function multiplyFigures(f1, f2) {
+    return [0,1,2,3].map(i => multiplyDots(f1[i], f2[i]));
+}
+
+function extractHousesAndMothers() {
+    const nums = [];
+    for (let i = 1; i <= 16; i++) {
+        const val = parseInt(document.getElementById('n' + i).value);
+        if (val !== 1 && val !== 2) { alert("أدخل 1 أو 2 في كل خانة"); return; }
+        nums.push(val);
+    }
+    if (!capturedDateTime) {
+        capturedDateTime = getCurrentDateTime();
+        document.getElementById('date-time-display').textContent = capturedDateTime;
+    }
+    const mothers = [nums.slice(0,4), nums.slice(4,8), nums.slice(8,12), nums.slice(12,16)];
+    const daughters = [0,1,2,3].map(i => [mothers[0][i], mothers[1][i], mothers[2][i], mothers[3][i]]);
+    const H = [...mothers, ...daughters];
+    H[8] = multiplyFigures(H[0], H[1]);
+    H[9] = multiplyFigures(H[2], H[3]);
+    H[10] = multiplyFigures(H[4], H[5]);
+    H[11] = multiplyFigures(H[6], H[7]);
+    H[12] = multiplyFigures(H[8], H[9]);
+    H[13] = multiplyFigures(H[10], H[11]);
+    H[14] = multiplyFigures(H[12], H[13]);
+    H[15] = multiplyFigures(H[14], H[0]);
+    extractionData = { mothers, daughters, houses: H };
+
+    const roles = ['الأم 1','الأم 2','الأم 3','الأم 4','البنت 1','البنت 2','البنت 3','البنت 4','نتيجة 1','نتيجة 2','نتيجة 3','نتيجة 4','الشاهد الأيمن','الشاهد الأيسر','القاضي','العاقبة'];
+    let html = "<table class='extraction-table'><tr><th>البيت</th><th>الدور</th><th>الأرقام</th><th>الشكل</th></tr>";
+    H.forEach((p, i) => {
+        const idx = findFigureIndexByPattern(p);
+        html += `<tr><td>${i+1}</td><td>${roles[i]}</td><td>${p.join('')}</td><td>${idx>=0?geomancyFigures[idx].arabicName:'-'}</td></tr>`;
+    });
+    document.getElementById("extractionResult").innerHTML = html + "</table>";
+}
+
+function findFigureIndexByPattern(pattern) {
+    for (let i = 0; i < geomancyFigures.length; i++) {
+        if (patternsEqual(geomancyFigures[i].pattern, pattern)) return i;
+    }
+    return -1;
+}
+function patternsEqual(p1, p2) {
+    if (p1.length !== p2.length) return false;
+    for (let i = 0; i < p1.length; i++) if (p1[i] !== p2[i]) return false;
+    return true;
+}
+
+function transferMothersToBoard() {
+    if (!extractionData.mothers) { alert("استخرج الاشتقاقات أولاً"); return; }
+    for (let i = 0; i < 4; i++) {
+        const pattern = extractionData.mothers[i];
+        const figureIndex = findFigureIndexByPattern(pattern);
+        const select = document.getElementById(`select-${i + 1}`);
+        if (select) {
+            select.value = figureIndex !== -1 ? figureIndex : '';
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+    openTab('tab3', null);
+    setTimeout(() => { alert("تم نقل الأمهات"); }, 500);
+}
+
+// ============ اللوحات ============
+function getElementClass(el) { return {fire:'fire-element',air:'air-element',water:'water-element',earth:'earth-element'}[el]||''; }
+function getDotClass(el) { return {fire:'fire-dot',air:'air-dot',water:'water-dot',earth:'earth-dot'}[el]||''; }
+
+function createFigureElement(pattern, figureIndex) {
+    const container = document.createElement('div');
+    container.className = 'figure-container';
+    if (figureIndex !== undefined) container.dataset.figureIndex = figureIndex;
+    let elementName = '';
+    if (figureIndex !== undefined && figureIndex !== -1) elementName = geomancyFigures[figureIndex].element;
+    else {
+        for (let i = 0; i < geomancyFigures.length; i++) {
+            if (patternsEqual(geomancyFigures[i].pattern, pattern)) { elementName = geomancyFigures[i].element; break; }
+        }
+    }
+    for (let i = 0; i < pattern.length; i++) {
+        const dotRow = document.createElement('div');
+        dotRow.className = 'dot-row';
+        for (let j = 0; j < pattern[i]; j++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot';
+            const rot = ((i * 7 + j * 13) % 40) - 20;
+            dot.style.setProperty('--rot', rot);
+            if (elementName) dot.classList.add(getDotClass(elementName));
+            dotRow.appendChild(dot);
+        }
+        container.appendChild(dotRow);
+    }
+    return container;
+}
+
+function extractPatternFromFigure(fc) {
+    const dotRows = fc.querySelectorAll('.dot-row');
+    let pattern = [];
+    dotRows.forEach(row => { pattern.push(row.querySelectorAll('.dot').length); });
+    return pattern;
+}
+
+function createBoards() {
+    const mainGrid = document.querySelector('#main-board .grid');
+    const secGrid = document.querySelector('#secondary-board .grid');
+    const innerGrid = document.querySelector('#inner-board .grid');
+    mainGrid.innerHTML = ''; secGrid.innerHTML = ''; innerGrid.innerHTML = '';
+
+    for (let i = 0; i < 16; i++) {
+        const cellNumber = i + 1;
+        const fig = geomancyFigures[i];
+
+        const mainCell = document.createElement('div');
+        mainCell.className = `cell ${getElementClass(fig.element)}`;
+        mainCell.id = `main-cell-${cellNumber}`;
+        const mainNum = document.createElement('div');
+        mainNum.className = 'cell-number'; mainNum.textContent = cellNumber;
+        mainCell.appendChild(mainNum);
+        mainCell.appendChild(createFigureElement(fig.pattern, i));
+        mainGrid.appendChild(mainCell);
+
+        const secCell = document.createElement('div');
+        secCell.className = 'cell';
+        secCell.id = `secondary-cell-${cellNumber}`;
+        const secNum = document.createElement('div');
+        secNum.className = 'cell-number'; secNum.textContent = cellNumber;
+        secCell.appendChild(secNum);
+        if (i < 4) {
+            const select = document.createElement('select');
+            select.id = `select-${cellNumber}`;
+            const emptyOption = document.createElement('option');
+            emptyOption.value = ''; emptyOption.textContent = 'اختر';
+            select.appendChild(emptyOption);
+            for (let fi = 0; fi < 16; fi++) {
+                const opt = document.createElement('option');
+                opt.value = fi; opt.textContent = geomancyFigures[fi].arabicName;
+                select.appendChild(opt);
+            }
+            select.addEventListener('change', function() {
+                const fi = this.value;
+                const oldFc = secCell.querySelector('.figure-container');
+                if (oldFc) oldFc.remove();
+                if (fi !== '') {
+                    const figure = geomancyFigures[fi];
+                    secCell.insertBefore(createFigureElement(figure.pattern, fi), select);
+                    secCell.className = `cell ${getElementClass(figure.element)}`;
+                    setTimeout(generateAllFigures, 100);
+                } else { secCell.className = 'cell'; }
+                const trackerSel = document.getElementById(`tracker-select-${cellNumber}`);
+                if (trackerSel) {
+                    trackerSel.value = fi;
+                    updateTrackerMotherPreview(cellNumber, fi);
+                }
+            });
+            secCell.appendChild(select);
+        }
+        secGrid.appendChild(secCell);
+
+        const innerCell = document.createElement('div');
+        innerCell.className = 'cell';
+        innerCell.id = `inner-cell-${cellNumber}`;
+        const innerNum = document.createElement('div');
+        innerNum.className = 'cell-number'; innerNum.textContent = cellNumber;
+        innerCell.appendChild(innerNum);
+        innerGrid.appendChild(innerCell);
+    }
+}
+
+function checkAllMothersSelected() {
+    for (let i = 1; i <= 4; i++) {
+        if (!document.getElementById(`secondary-cell-${i}`).querySelector('.figure-container')) return false;
+    }
+    return true;
+}
+
+function displayFigure(cellNumber, pattern) {
+    const cell = document.getElementById(`secondary-cell-${cellNumber}`);
+    const oldFigure = cell.querySelector('.figure-container');
+    if (oldFigure) oldFigure.remove();
+    const figureIndex = findFigureIndexByPattern(pattern);
+    cell.appendChild(createFigureElement(pattern, figureIndex));
+    cell.className = figureIndex !== -1 ? `cell ${getElementClass(geomancyFigures[figureIndex].element)}` : 'cell';
+}
+
+function generateAllFigures() {
+    if (!checkAllMothersSelected()) return;
+    if (!capturedDateTime) {
+        capturedDateTime = getCurrentDateTime();
+        document.getElementById('date-time-display').textContent = capturedDateTime;
+    }
+    const getFig = n => extractPatternFromFigure(document.getElementById(`secondary-cell-${n}`).querySelector('.figure-container'));
+    const f1=getFig(1), f2=getFig(2), f3=getFig(3), f4=getFig(4);
+    displayFigure(5, [f1[0],f2[0],f3[0],f4[0]]);
+    displayFigure(6, [f1[1],f2[1],f3[1],f4[1]]);
+    displayFigure(7, [f1[2],f2[2],f3[2],f4[2]]);
+    displayFigure(8, [f1[3],f2[3],f3[3],f4[3]]);
+    setTimeout(() => {
+        displayFigure(9, multiplyFigures(f1, f2));
+        displayFigure(10, multiplyFigures(f3, f4));
+        displayFigure(11, multiplyFigures(getFig(5), getFig(6)));
+        displayFigure(12, multiplyFigures(getFig(7), getFig(8)));
+        setTimeout(() => {
+            displayFigure(13, multiplyFigures(getFig(9), getFig(10)));
+            displayFigure(14, multiplyFigures(getFig(11), getFig(12)));
+            setTimeout(() => {
+                displayFigure(15, multiplyFigures(getFig(13), getFig(14)));
+                setTimeout(() => {
+                    displayFigure(16, multiplyFigures(getFig(15), f1));
+                    setTimeout(() => { updateStatistics(); }, 100);
+                }, 100);
+            }, 100);
+        }, 100);
+    }, 100);
+}
+
+function generateInnerBoard() {
+    for (let i = 1; i <= 16; i++) {
+        if (!document.getElementById(`secondary-cell-${i}`).querySelector('.figure-container')) {
+            alert('أكمل اللوحة الفرعية أولاً'); return;
+        }
+    }
+    for (let i = 1; i <= 16; i++) {
+        const mainP = extractPatternFromFigure(document.getElementById(`main-cell-${i}`).querySelector('.figure-container'));
+        const secP = extractPatternFromFigure(document.getElementById(`secondary-cell-${i}`).querySelector('.figure-container'));
+        const innerP = multiplyFigures(mainP, secP);
+        const innerCell = document.getElementById(`inner-cell-${i}`);
+        const oldFc = innerCell.querySelector('.figure-container');
+        if (oldFc) oldFc.remove();
+        const fi = findFigureIndexByPattern(innerP);
+        innerCell.appendChild(createFigureElement(innerP, fi));
+        innerCell.className = fi !== -1 ? `cell ${getElementClass(geomancyFigures[fi].element)}` : 'cell';
+    }
+    alert('✅ تم توليد باطن الرمل');
+}
+
+// ============ الإحصائيات ============
+function countDotsInFigure(pattern) {
+    let s = 0, d = 0;
+    pattern.forEach(v => { if (v === 1) s++; else if (v === 2) d++; });
+    return { s, d };
+}
+
+function safeGetCellFigure(id) { const c = document.getElementById(id); return c ? c.querySelector('.figure-container') : null; }
+function getFigureInfo(cell) {
+    const fc = cell ? cell.querySelector('.figure-container') : null;
+    if (!fc) return null;
+    const p = extractPatternFromFigure(fc);
+    const fi = fc.dataset.figureIndex !== undefined ? parseInt(fc.dataset.figureIndex) : findFigureIndexByPattern(p);
+    return { pattern: p, figureIndex: fi, name: fi >= 0 ? geomancyFigures[fi].arabicName : 'غير معروف' };
+}
+
+function updateStatistics() {
+    document.getElementById('statistics-container').style.display = 'block';
+    let ep = {fire:0,air:0,water:0,earth:0};
+    let ef = {fire:0,air:0,water:0,earth:0};
+    let ft = {outer:0,inner:0,mobile:0,stable:0};
+    let fort = {fortunate:0,unfortunate:0,'mixed-fortunate':0,'mixed-unfortunate':0,mixed:0};
+    let truth = {truthful:0,false:0};
+    let gen = {masculine:0,feminine:0,'neutral-masculine':0,'neutral-feminine':0};
+    let plan = {sun:0,moon:0,mars:0,mercury:0,jupiter:0,venus:0,saturn:0};
+    let tS = 0, tD = 0;
+
+    for (let i = 1; i <= 16; i++) {
+        const fc = safeGetCellFigure(`secondary-cell-${i}`);
+        if (fc && fc.dataset.figureIndex !== undefined) {
+            const fig = geomancyFigures[parseInt(fc.dataset.figureIndex)];
+            if (!fig) continue;
+            const c = countDotsInFigure(fig.pattern);
+            tS += c.s; tD += c.d;
+            fig.pattern.forEach((v, j) => {
+                if (v === 1) { if (j===0) ep.fire++; else if (j===1) ep.air++; else if (j===2) ep.water++; else if (j===3) ep.earth++; }
+            });
+            ef[fig.element]++;
+            ft[fig.type]++;
+            fort[fig.fortune]++;
+            truth[fig.truth]++;
+            gen[fig.gender]++;
+            plan[fig.planet] = (plan[fig.planet] || 0) + 1;
+        }
+    }
+
+    document.getElementById('total-single-dots').textContent = tS;
+    document.getElementById('total-double-dots').textContent = tD;
+    document.getElementById('total-all-dots').textContent = tS + tD * 2;
+    document.getElementById('fire-points').textContent = ep.fire;
+    document.getElementById('air-points').textContent = ep.air;
+    document.getElementById('water-points').textContent = ep.water;
+    document.getElementById('earth-points').textContent = ep.earth;
+    document.getElementById('fire-figures').textContent = ef.fire;
+    document.getElementById('air-figures').textContent = ef.air;
+    document.getElementById('water-figures').textContent = ef.water;
+    document.getElementById('earth-figures').textContent = ef.earth;
+    document.getElementById('outer-figures').textContent = ft.outer;
+    document.getElementById('inner-figures').textContent = ft.inner;
+    document.getElementById('mobile-figures').textContent = ft.mobile;
+    document.getElementById('stable-figures').textContent = ft.stable;
+    document.getElementById('fortunate-figures').textContent = fort.fortunate;
+    document.getElementById('unfortunate-figures').textContent = fort.unfortunate;
+    document.getElementById('mixed-fortunate-figures').textContent = fort['mixed-fortunate'];
+    document.getElementById('mixed-unfortunate-figures').textContent = fort['mixed-unfortunate'];
+    document.getElementById('mixed-figures').textContent = fort.mixed;
+    document.getElementById('truthful-figures').textContent = truth.truthful;
+    document.getElementById('false-figures').textContent = truth.false;
+    document.getElementById('masculine-figures').textContent = gen.masculine;
+    document.getElementById('feminine-figures').textContent = gen.feminine;
+    document.getElementById('neutral-figures').textContent = gen['neutral-masculine'] + gen['neutral-feminine'];
+    document.getElementById('sun-figures').textContent = plan.sun || 0;
+    document.getElementById('moon-figures').textContent = plan.moon || 0;
+    document.getElementById('mars-figures').textContent = plan.mars || 0;
+    document.getElementById('mercury-figures').textContent = plan.mercury || 0;
+    document.getElementById('jupiter-figures').textContent = plan.jupiter || 0;
+    document.getElementById('venus-figures').textContent = plan.venus || 0;
+    document.getElementById('saturn-figures').textContent = plan.saturn || 0;
+}
+
+// ============ نسخ الإحصائيات ============
+document.getElementById('copy-stats-btn').addEventListener('click', () => {
+    let text = "╔══════════════════════════════════════════════════════════════════════════════╗\n";
+    text += "║ 📊 إحصائيات ولوحات الرمل ║\n";
+    text += "╚══════════════════════════════════════════════════════════════════════════════╝\n\n";
+    text += "─── الإحصائيات ───\n";
+    document.querySelectorAll('.statistics-item').forEach(el => {
+        text += `• ${el.querySelector('span').textContent} ${el.querySelector('.value').textContent}\n`;
+    });
+    text += "\n─── اللوحة الفرعية ───\n";
+    for (let i = 1; i <= 16; i++) {
+        const info = getFigureInfo(document.getElementById(`secondary-cell-${i}`));
+        text += `البيت ${String(i).padStart(2)}: ${info ? info.name : 'غير محدد'}\n`;
+    }
+    text += "\n─── باطن الرمل ───\n";
+    for (let i = 1; i <= 16; i++) {
+        const info = getFigureInfo(document.getElementById(`inner-cell-${i}`));
+        text += `باطن البيت ${String(i).padStart(2)}: ${info ? info.name : 'غير محدد'}\n`;
+    }
+    navigator.clipboard.writeText(text).then(() => alert('✅ تم النسخ')).catch(() => prompt('انسخ:', text));
+});
+
+// ============ التاريخ ============
+function getCurrentDateTime() {
+    const now = new Date();
+    const days = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+    return `${days[now.getDay()]} ${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()} - ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// محرك تتبع النقطة (tab4) — مطابق للمرجع الفارسي (دائرة ابدح)
+// ═══════════════════════════════════════════════════════════════
+
+const TRACKER_SHAPES = [
+    {name:'لحيان',      pattern:[1,2,2,2]},
+    {name:'حمرة',       pattern:[2,1,2,2]},
+    {name:'نصرة خارجة', pattern:[1,1,2,2]},
+    {name:'بياض',       pattern:[2,2,1,2]},
+    {name:'قبض خارج',   pattern:[1,2,1,2]},
+    {name:'اجتماع',     pattern:[2,1,1,2]},
+    {name:'عتبة خارجة', pattern:[1,1,1,2]},
+    {name:'أنكيس',      pattern:[2,2,2,1]},
+    {name:'عقلة',       pattern:[1,2,2,1]},
+    {name:'قبض داخل',   pattern:[2,1,2,1]},
+    {name:'فرح',        pattern:[1,1,2,1]},
+    {name:'نصرة داخل',  pattern:[2,2,1,1]},
+    {name:'نقي خد',     pattern:[1,2,1,1]},
+    {name:'عتبة داخل',  pattern:[2,1,1,1]},
+    {name:'طريق',       pattern:[1,1,1,1]},
+    {name:'جماعة',      pattern:[2,2,2,2]}
+];
+
+const TRACKER_VALID_JUDGES = ['نصرة خارجة','قبض خارج','اجتماع','عقلة','قبض داخل','نصرة داخل','طريق'];
+const TRACKER_ELS = ['نار','هواء','ماء','تراب'];
+
+const TRACKER_HN = [
+    'الطالع (النفس)','المال (التجارة)','الإخوة (الأقارب)','الأم (العقار)',
+    'الأولاد (الهدايا)','المرض (العبيد)','الزواج (الشراكة)','الخوف (الموت)',
+    'السفر (الغيب)','العز (السلطان)','الأمل (الأصدقاء)','الأعداء (السجن)',
+    'السعادة الكبرى (الطالب)','سهم الغيب (المطلوب)','الميزان (القاضي)','عاقبة العاقبة'
+];
+
+const TRACKER_DEGREE_LABELS = ['وتد','مائل الوتد','زائل الوتد','وتدالوتد'];
+
+function trkCode(p){ return p.join(''); }
+function trkFindShape(p){
+    const c = trkCode(p);
+    return TRACKER_SHAPES.find(s => trkCode(s.pattern) === c);
+}
+function trkShapeNameAtHouse(board, idx){
+    const s = trkFindShape(board[idx]);
+    return s ? s.name : null;
+}
+function trkFamilyName(i){
+    if(i <= 3) return `أم ${i+1}`;
+    if(i <= 7) return `بنت ${i-3}`;
+    if(i <= 11) return `أخت ${i-7}`;
+    if(i <= 13) return `شاهد ${i-11}`;
+    if(i === 14) return 'قاضي';
+    return 'لسان الأمر';
+}
+function trkGetParents(houseIdx){
+    if(houseIdx <= 3) return null;
+    if(houseIdx <= 7) return {type:'transpose', d: houseIdx - 4};
+    const map = { 8:[0,1], 9:[2,3], 10:[4,5], 11:[6,7], 12:[8,9], 13:[10,11], 14:[12,13], 15:[14,0] };
+    const [a,b] = map[houseIdx];
+    return {type:'combine', a, b};
+}
+function trkTracePoint(houseIdx, rowIdx, all16){
+    const chain = [{house:houseIdx, row:rowIdx, val: all16[houseIdx][rowIdx]}];
+    let curH = houseIdx, curR = rowIdx;
+    while(curH > 7){
+        const p = trkGetParents(curH);
+        if(!p) break;
+        if(p.type === 'transpose'){
+            curH = curR; curR = p.d;
+        } else {
+            const curVal = all16[chain[chain.length-1].house][curR];
+            const valA = all16[p.a][curR];
+            const valB = all16[p.b][curR];
+            curH = (valA === valB) ? p.a : (valA === curVal ? p.a : p.b);
+        }
+        chain.push({house:curH, row:curR, val: all16[curH][curR]});
+    }
+    return chain;
+}
+
+// ═══ المطلوب من دورة عنصر الحكم (المرجع الفارسي) ═══
+const TRACKER_MATLUB_CYCLES = {
+    'نار':  ['لحيان','نصرة خارجة','قبض خارج','عتبة خارجة','عقلة','فرح','نقي خد','طريق'],
+    'هواء': ['حمرة','نصرة خارجة','اجتماع','عتبة خارجة','قبض داخل','فرح','عتبة داخل','طريق'],
+    'ماء':  ['بياض','قبض خارج','اجتماع','عتبة خارجة','نصرة داخل','نقي خد','عتبة داخل','طريق'],
+    'تراب': ['أنكيس','عقلة','قبض داخل','فرح','نصرة داخل','نقي خد','عتبة داخل','طريق']
+};
+
+function trkGetMatlub(element, shapeName){
+    const cycle = TRACKER_MATLUB_CYCLES[element];
+    if(!cycle || shapeName === 'طريق') return null;
+    const i = cycle.indexOf(shapeName);
+    if(i === -1) return null;
+    return cycle[(i + 1) % cycle.length];
+}
+
+function trkComputeMatlub(chain, all16){
+    const last = chain[chain.length - 1];
+    const element = TRACKER_ELS[last.row];          // عنصر النقطة (سطر الحكم)
+    const shapeName = trkShapeNameAtHouse(all16, last.house);
+    if(!shapeName) return null;
+    return {
+        house: last.house, row: last.row, element,
+        houseNature: TRACKER_ELS[last.house % 4],
+        shapeName,
+        matlub: trkGetMatlub(element, shapeName)
+    };
+}
+
+// باطن الرمل: ضرب كل بيت بنفس بيته من دائرة ابدح
+function trkComputeBatin(board){
+    return board.map((p, i) => multiplyFigures(p, TRACKER_SHAPES[i].pattern));
+}
+
+function trkHousesWithShape(shapeName, boardRows){
+    const res = [];
+    for(let i = 0; i < 16; i++){
+        if(trkShapeNameAtHouse(boardRows, i) === shapeName) res.push(i + 1);
+    }
+    return res;
+}
+
+function trkComputeDegree(houseNumber, rowIdx){
+    const h0 = houseNumber - 1;
+    const gs = Math.floor(h0 / 4) * 4;
+    const si = gs + rowIdx;
+    let steps = ((h0 - si) % 4 + 4) % 4;
+    return TRACKER_DEGREE_LABELS[steps];
+}
+function trkHosulLabel(houseNumber, rowIdx){
+    const ownerShape = TRACKER_SHAPES[houseNumber - 1];
+    if(!ownerShape) return '—';
+    const val = Number(ownerShape.pattern[rowIdx]);
+    const ok = val === 2;
+    const degree = trkComputeDegree(houseNumber, rowIdx);
+    return `${ok ? 'حصول' : 'لا حصول'} (${degree})`;
+}
+
+function trkPlacesText(shapeName, rowIdx, boardRows){
+    const hs = trkHousesWithShape(shapeName, boardRows);
+    if(!hs.length) return 'لم يأتِ في أي بيت';
+    return hs.map(n => `بيت ${n} (${trkFamilyName(n-1)}) — ${trkHosulLabel(n, rowIdx)}`).join('، ');
+}
+
+function trackerReadBoard(){
+    const mothers = [];
+    for(let i = 1; i <= 4; i++){
+        const sel = document.getElementById(`tracker-select-${i}`);
+        if(!sel || sel.value === '') return null;
+        const figIndex = parseInt(sel.value);
+        const fig = geomancyFigures[figIndex];
+        if(!fig) return null;
+        mothers.push(fig.pattern);
+    }
+    const [m1,m2,m3,m4] = mothers;
+    const d1=[m1[0],m2[0],m3[0],m4[0]], d2=[m1[1],m2[1],m3[1],m4[1]];
+    const d3=[m1[2],m2[2],m3[2],m4[2]], d4=[m1[3],m2[3],m3[3],m4[3]];
+    const n1=multiplyFigures(m1,m2), n2=multiplyFigures(m3,m4);
+    const n3=multiplyFigures(d1,d2), n4=multiplyFigures(d3,d4);
+    const w1=multiplyFigures(n1,n2), w2=multiplyFigures(n3,n4);
+    const judge=multiplyFigures(w1,w2);
+    const rec=multiplyFigures(judge,m1);
+    return [m1,m2,m3,m4,d1,d2,d3,d4,n1,n2,n3,n4,w1,w2,judge,rec];
+}
+
+function initTrackerMothers(){
+    const container = document.getElementById('tracker-mothers');
+    if(!container) return;
+    let html = '';
+    for(let i = 1; i <= 4; i++){
+        html += `<div class="tracker-mother-card" id="tracker-card-${i}">
+            <label for="tracker-select-${i}">الأم ${i}</label>
+            <select id="tracker-select-${i}">
+                <option value="">اختر</option>`;
+        geomancyFigures.forEach((fig, fi) => {
+            html += `<option value="${fi}">${fig.arabicName}</option>`;
+        });
+        html += `</select>
+            <div class="tracker-mother-preview" id="tracker-preview-${i}"></div>
+        </div>`;
+    }
+    container.innerHTML = html;
+
+    for(let i = 1; i <= 4; i++){
+        const trackerSel = document.getElementById(`tracker-select-${i}`);
+        trackerSel.addEventListener('change', function(){
+            const boardSel = document.getElementById(`select-${i}`);
+            if(boardSel){
+                boardSel.value = this.value;
+                boardSel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            updateTrackerMotherPreview(i, this.value);
+        });
+    }
+}
+
+function updateTrackerMotherPreview(i, figIndex){
+    const preview = document.getElementById(`tracker-preview-${i}`);
+    const card = document.getElementById(`tracker-card-${i}`);
+    if(!preview) return;
+    if(figIndex === '' || !geomancyFigures[figIndex]){
+        preview.innerHTML = '';
+        if(card) card.classList.remove('has-figure');
+        return;
+    }
+    const fig = geomancyFigures[figIndex];
+    let html = '';
+    fig.pattern.forEach(row => {
+        html += '<div class="tp-row">';
+        for(let j = 0; j < row; j++){
+            html += '<div class="tp-dot"></div>';
+        }
+        html += '</div>';
+    });
+    preview.innerHTML = html;
+    if(card) card.classList.add('has-figure');
+}
+
+function syncTrackerFromBoard(){
+    for(let i = 1; i <= 4; i++){
+        const trackerSel = document.getElementById(`tracker-select-${i}`);
+        const boardSel = document.getElementById(`select-${i}`);
+        if(trackerSel && boardSel){
+            trackerSel.value = boardSel.value;
+            updateTrackerMotherPreview(i, boardSel.value);
+        }
+    }
+}
+
+function trackerRenderChain(chain){
+    return chain.map(s => {
+        const dots = s.val === 1 ? '•' : '••';
+        return `<span style="display:inline-block;background:#f5e8d0;border:1px solid #b8895a;border-radius:6px;padding:3px 8px;margin:2px;font-size:12px;color:#5a3a1a;">${trkFamilyName(s.house)} (بيت ${s.house+1})<br><small style="color:#7a4a20">طبع البيت: ${TRACKER_ELS[s.house%4]} · النقطة: ${TRACKER_ELS[s.row]} ${dots}</small></span>`;
+    }).join('<span style="color:#b8895a;margin:0 3px;font-weight:bold;">←</span>');
+}
+
+function trackerChainText(chain){
+    return chain.map(s => `${trkFamilyName(s.house)} (بيت ${s.house+1}) | طبع البيت: ${TRACKER_ELS[s.house%4]} | النقطة: ${TRACKER_ELS[s.row]} | ${s.val === 1 ? '•' : '••'}`);
+}
+
+function trackerAnalyze(board){
+    const judgeIdx = 14;
+    const judgeName = trkShapeNameAtHouse(board, judgeIdx);
+    if(!judgeName){
+        return {ok:false, type:'unknown', reason:'لا يمكن تحديد شكل القاضي'};
+    }
+    if(!TRACKER_VALID_JUDGES.includes(judgeName)){
+        return {ok:false, type:'invalid', reason:`القاضي «${judgeName}» ليس من الأشكال السبعة الصحيحة: ${TRACKER_VALID_JUDGES.join('، ')}`};
+    }
+    const rows15 = board[judgeIdx];
+    const singles = rows15.map((v,i) => v === 1 ? i : -1).filter(i => i !== -1);
+    if(singles.length < 2){
+        return {ok:false, type:'not-enough', reason:`القاضي «${judgeName}» له ${singles.length} نقطة فردية فقط (المطلوب نقطتان على الأقل)`};
+    }
+    const zamirRow = singles[0];
+    const hokmRow = singles[1];
+    const zamirChain = trkTracePoint(judgeIdx, zamirRow, board);
+    const hokmChain = trkTracePoint(judgeIdx, hokmRow, board);
+    const info = trkComputeMatlub(hokmChain, board);
+    return {ok:true, judgeName, singles, zamirRow, hokmRow, zamirChain, hokmChain, info};
+}
+
+function trackerRenderReport(board, question){
+    const out = [];
+    const hdr = t => `<div style="background:#e0c49a;color:#5a3a1a;font-weight:bold;padding:8px 10px;margin:16px 0 8px;border-radius:6px;border-right:4px solid #8b5a2b;font-size:14px;">${t}</div>`;
+    out.push(`<h2 style="color:#8b5a2b;font-size:17px;margin:0 0 10px;">🎯 محرك تتبع النقطة والمطلوب</h2>`);
+    if(question) out.push(`<div style="background:#e8f0d8;border-right:3px solid #4caf50;padding:8px 10px;margin:6px 0;border-radius:6px;font-size:13px;color:#2e5a1e;"><strong>❓ السؤال:</strong> ${question}</div>`);
+
+    let boardHtml = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0;">';
+    board.forEach((rows, i) => {
+        const s = trkFindShape(rows);
+        const hn = i + 1;
+        let border = '#b8895a';
+        if(hn === 15) border = '#d4a017';
+        else if(hn === 13 || hn === 14) border = '#4caf50';
+        else if(hn === 16) border = '#9c27b0';
+        else if(hn <= 4) border = '#8b5a2b';
+        boardHtml += `<div style="background:#f5e8d0;border-radius:6px;padding:7px 4px;text-align:center;border:2px solid ${border};font-size:11px;">
+            <span style="color:#7a4a20;font-size:10px;display:block;">${hn} · ${TRACKER_ELS[i%4]}</span>
+            <span style="font-weight:bold;display:block;font-size:12px;margin:2px 0;color:#5a3a1a;">${s ? s.name : '؟'}</span>
+            <span style="color:#7a4a20;font-size:10px;">${rows.join('')}</span>
+        </div>`;
+    });
+    boardHtml += '</div>';
+    boardHtml += '<div style="font-size:11px;color:#7a4a20;margin-top:6px;">🌟 الأمهات (1-4) · 🟡 القاضي (15) · 🟢 الشاهدان (13،14) · 🟣 العاقبة (16) — الرقم متبوعاً بطبع البيت</div>';
+    out.push(hdr('① التخت (16 بيتاً)'));
+    out.push(boardHtml);
+
+    const a = trackerAnalyze(board);
+    if(!a.ok){
+        out.push(`<div style="background:#ffe0e0;border:2px solid #e57373;padding:14px;border-radius:8px;margin:8px 0;color:#8b2020;"><strong>⛔ التخت باطل</strong><br>${a.reason}</div>`);
+        return out.join('');
+    }
+
+    out.push(`<div style="background:#e8f0d8;border:2px solid #4caf50;padding:10px;border-radius:8px;margin:8px 0;color:#2e5a1e;font-size:13px;">✅ <strong>القاضي «${a.judgeName}» صحيح</strong> — من الأشكال السبعة المعتمدة. عدد النقاط الفردية: ${a.singles.length}.</div>`);
+
+    out.push(hdr('② القاضي (بيت 15) — استخراج النقطتين'));
+    out.push(`<div style="background:#f5e8d0;border-right:3px solid #b8895a;padding:10px;border-radius:8px;margin:6px 0;">
+        <div style="font-size:14px;margin-bottom:6px;font-weight:bold;color:#8b5a2b;">البيت 15: ${a.judgeName} (${board[14].join('')})</div>
+        <div style="font-size:13px;color:#5a3a1a;line-height:1.9;">
+            <strong>نقطة الضمير (ض):</strong> الصف ${a.zamirRow + 1} (${TRACKER_ELS[a.zamirRow]})<br>
+            <strong>نقطة الحكم (ح):</strong> الصف ${a.hokmRow + 1} (${TRACKER_ELS[a.hokmRow]})
+        </div>
+    </div>`);
+
+    out.push(hdr('③ تتبع نقطة الضمير'));
+    out.push(`<div style="background:#eaf2f8;border-right:3px solid #2980b9;padding:10px;border-radius:8px;margin:6px 0;">
+        <div style="font-size:13px;color:#5a3a1a;">${trackerRenderChain(a.zamirChain)}</div>
+    </div>`);
+
+    out.push(hdr('④ تتبع نقطة الحكم'));
+    out.push(`<div style="background:#fdf2e9;border-right:3px solid #e67e22;padding:10px;border-radius:8px;margin:6px 0;">
+        <div style="font-size:13px;color:#5a3a1a;">${trackerRenderChain(a.hokmChain)}</div>
+    </div>`);
+
+    out.push(hdr('⑤ المطلوب (من نقطة الحكم)'));
+    const info = a.info;
+    const box = (bg, bd, col, html) => `<div style="background:${bg};border-right:3px solid ${bd};padding:10px;border-radius:8px;margin:6px 0;color:${col};font-size:13px;line-height:1.9;">${html}</div>`;
+    if(!info){
+        out.push(box('#ffe0e0','#e57373','#8b2020','لم يُحسب المطلوب.'));
+    } else if(info.shapeName === 'طريق'){
+        out.push(box('#ffe0e0','#e57373','#8b2020',`وصل الحكم إلى «طريق» (عنصر ${info.element}) — الطريق شكل منقلب ولا يؤخذ منه مطلوب.`));
+    } else if(!info.matlub){
+        out.push(box('#ffe0e0','#e57373','#8b2020',`وصل الحكم إلى «${info.shapeName}» وهو غير مذكور في دورة عنصر ${info.element}، فلا يُحسب مطلوب.`));
+    } else {
+        const baten = trkComputeBatin(board);
+        out.push(box('#f5e8d0','#b8895a','#5a3a1a',`<strong style="color:#8b5a2b;">الحكم وصل إلى:</strong> ${trkFamilyName(info.house)} (بيت ${info.house+1}) — عنصر ${info.element} — شكل «${info.shapeName}»<br>الشكل التالي في دورة عنصر «${info.element}» = المطلوب`));
+        out.push(`<div style="font-size:18px;color:#fff8e8;font-weight:bold;padding:10px;background:#8b5a2b;border-radius:8px;text-align:center;margin:8px 0;">المطلوب: «${info.matlub}»</div>`);
+        if(info.matlub === 'طريق'){
+            out.push(box('#fdf2e9','#e67e22','#c0392b','المطلوب «طريق»: الحكم منقلب.'));
+        }
+        out.push(box('#fdf6ec','#ffa726','#5a3a1a',`<strong style="color:#b9770e;">في الظاهر:</strong> ${trkPlacesText(info.matlub, info.row, board)}<br><strong style="color:#b9770e;">في الباطن:</strong> ${trkPlacesText(info.matlub, info.row, baten)}`));
+    }
+
+    return out.join('');
+}
+
+document.getElementById('tracker-run').addEventListener('click', () => {
+    const board = trackerReadBoard();
+    if(!board){
+        alert('اختر الأمهات الأربعة أولاً (أو انقلها من لوحة الرمل الفرعية في تبويب 3)');
+        return;
+    }
+    const q = document.getElementById('tracker-q').value.trim();
+    const out = document.getElementById('tracker-out');
+    out.innerHTML = trackerRenderReport(board, q);
+    out.style.display = 'block';
+    out.scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+document.getElementById('tracker-copy').addEventListener('click', async () => {
+    const board = trackerReadBoard();
+    if(!board){ alert('اختر الأمهات الأربعة أولاً'); return; }
+    const a = trackerAnalyze(board);
+    const HR = '═'.repeat(66);
+    const lines = [HR, 'بيانات تتبع النقطة (المرجع الفارسي: دائرة ابدح)', HR];
+    const q = document.getElementById('tracker-q').value.trim();
+    if(q) lines.push(`❓ السؤال: ${q}`);
+    lines.push('');
+    if(!a.ok){
+        lines.push('⛔ التخت غير صالح: ' + a.reason);
+    } else {
+        lines.push('── ① التخت ──');
+        board.forEach((rows, i) => {
+            const s = trkFindShape(rows);
+            lines.push(`البيت ${String(i+1).padStart(2,'0')} | ${TRACKER_HN[i].padEnd(18)} | طبع البيت: ${TRACKER_ELS[i%4].padEnd(5)} | ${(s ? s.name : '؟').padEnd(15)} | ${rows.join('')}`);
+        });
+        lines.push('');
+        lines.push('── ② القاضي ──');
+        lines.push(`الشكل: ${a.judgeName} (${board[14].join('')}) — ✅ من الأشكال السبعة الصحيحة`);
+        lines.push(`نقطة الضمير: الصف ${a.zamirRow+1} (${TRACKER_ELS[a.zamirRow]})`);
+        lines.push(`نقطة الحكم: الصف ${a.hokmRow+1} (${TRACKER_ELS[a.hokmRow]})`);
+        lines.push('');
+        lines.push('── ③ تتبع الضمير ──');
+        lines.push(...trackerChainText(a.zamirChain));
+        lines.push('');
+        lines.push('── ④ تتبع الحكم ──');
+        lines.push(...trackerChainText(a.hokmChain));
+        lines.push('');
+        lines.push('── ⑤ المطلوب (من نقطة الحكم) ──');
+        const info = a.info;
+        if(!info){
+            lines.push('لم يُحسب المطلوب.');
+        } else {
+            lines.push(`الحكم وصل إلى: ${trkFamilyName(info.house)} (بيت ${info.house+1}) | عنصر ${info.element} | شكل «${info.shapeName}»`);
+            if(info.shapeName === 'طريق'){
+                lines.push('المطلوب: (طريق منقلب — لا مطلوب)');
+            } else if(!info.matlub){
+                lines.push('المطلوب: (الشكل غير مذكور في دورة العنصر)');
+            } else {
+                const baten = trkComputeBatin(board);
+                lines.push(`المطلوب: ${info.matlub}${info.matlub === 'طريق' ? ' (الحكم منقلب)' : ''}`);
+                lines.push(`في الظاهر: ${trkPlacesText(info.matlub, info.row, board)}`);
+                lines.push(`في الباطن: ${trkPlacesText(info.matlub, info.row, baten)}`);
+            }
+        }
+    }
+    lines.push('');
+    lines.push(HR);
+    lines.push('المطلوب منك: تفسير هذه البيانات بلغة عربية واضحة، دون إضافة قواعد من خارج ما هو مذكور.');
+    lines.push(HR);
+    const txt = lines.join('\n');
+    try {
+        await navigator.clipboard.writeText(txt);
+        alert('✅ تم النسخ');
+    } catch(e){
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        alert('✅ تم النسخ');
+    }
+});
+
+// ============ تسير النقطة (tab5) ============
+function fitDotFrame(){
+    const f = document.getElementById('dot-walk-frame');
+    if(!f) return;
+    try {
+        const d = f.contentDocument;
+        if(!d || !d.body) return;
+        const h = Math.max(d.body.scrollHeight, d.documentElement.scrollHeight);
+        if(h > 50) f.style.height = (h + 4) + 'px';
+        if(!f._ro && window.ResizeObserver){ f._ro = new ResizeObserver(() => fitDotFrame()); f._ro.observe(d.body); }
+    } catch(e) {}
+}
+window.addEventListener('resize', fitDotFrame);
+
+// ============ التهيئة ============
+window.onload = function() {
+    createBoards();
+    resetClickCast();
+    document.getElementById('generate-inner-board').addEventListener('click', generateInnerBoard);
+    document.getElementById('date-time-display').textContent = '';
+
+    initTrackerMothers();
+
+    const mainQ = document.getElementById('question-input');
+    const trackerQ = document.getElementById('tracker-q');
+
+    if(mainQ && trackerQ) {
+        mainQ.addEventListener('input', () => { trackerQ.value = mainQ.value; });
+        trackerQ.addEventListener('input', () => { mainQ.value = trackerQ.value; });
+    }
+};
+</script>
+</body>
+</html>
