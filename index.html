@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Aje ajmar - تصوير مباشر فيديو - ستايل الجزيرة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Aref+Ruqaa:wght@700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{background:#021533;font-family:Cairo,sans-serif;padding:10px;color:#fff;margin:0}
+.box{max-width:900px;margin:auto}
+.card{background:#081a33;padding:14px;border-radius:14px;border:1px solid #164a6b;margin-bottom:10px}
+h3{color:#D4AF37;margin:8px 0}
+label{display:block;font-size:13px;margin:8px 0 4px;color:#b8d0e8}
+input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid #164a6b;background:#04122a;color:#fff;font-family:Cairo,sans-serif}
+input[type=file]{width:100%;padding:8px;background:#04122a;border-radius:10px}
+input[type=range]{width:100%;accent-color:#D4AF37}
+button{padding:13px;border:none;border-radius:12px;font-weight:900;font-family:Cairo,sans-serif;cursor:pointer;font-size:15px;width:100%;margin-top:8px}
+.b1{background:#D4AF37;color:#021533}.b2{background:#9c27b0;color:#fff}.b3{background:#ff4757;color:#fff}.b4{background:#0e3a5a;color:#fff;border:1px solid #D4AF37}.b5{background:#ffc107;color:#000}
+canvas{width:100%;border-radius:12px;background:#000;display:block}
+.status{padding:10px;border-radius:10px;text-align:center;font-size:13px;font-weight:700;margin-top:10px;background:#04122a;border:1px solid #164a6b}
+.ok{color:#D4AF37}.err{color:#ff4757}.busy{color:#ffc107}
+.timer{text-align:center;font-size:30px;font-weight:900;color:#ff4757;display:none}.timer.show{display:block}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+#realCam{width:100%;border-radius:12px;background:#000;display:block;transform:scaleX(-1)}
+#realCam.back{transform:scaleX(1)}
+.count{font-size:40px;font-weight:900;text-align:center;color:#fff;display:none}.count.show{display:block}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="card">
+<h3>🎥 التصوير المباشر فيديو - Aje ajmar</h3>
+<label>نص الخبر</label><input type="text" id="fullText" value="تغطية مباشرة من عين المكان" maxlength="140">
+<label>الهاتف</label><input type="text" id="phoneText" value="26361821">
+
+<h3>📸 الكاميرا الأصلية - يجب أن ترى نفسك هنا</h3>
+<video id="realCam" playsinline autoplay muted></video>
+<div class="row">
+<button class="b1" id="btnCamOn">🎥 تشغيل الكاميرا</button>
+<button class="b4" id="btnSwitch">🔄 تبديل أمامية / خلفية</button>
+</div>
+<label>🔍 تقريب: <span id="zoomVal">1.0×</span></label>
+<input type="range" id="camZoom" min="1" max="3" step="0.1" value="1">
+<label>🔊 قوة الصوت: <span id="volVal">3.0×</span></label>
+<input type="range" id="micVol" min="1" max="8" step="0.5" value="3">
+<div style="font-size:12px;color:#b8d0e8"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="optCD" checked style="width:18px;height:18px"> عد تنازلي 3-2-1 قبل التسجيل</label></div>
+
+<h3>🎬 التسجيل المباشر</h3>
+<div class="count" id="count">3</div>
+<button class="b2" id="btnStart">🎬 بدء التسجيل المباشر</button>
+<div class="row3">
+<button class="b5" id="btnPause" style="display:none">⏸️ إيقاف مؤقت</button>
+<button class="b3" id="btnStop" style="display:none">⏹️ إيقاف</button>
+<button class="b1" id="btnDownload" style="display:none">⬇️ تحميل</button>
+</div>
+<div class="timer" id="timer">00:00</div>
+<div class="status" id="status">1- اضغط تشغيل الكاميرا<br>2- اسمح بالكاميرا والميكروفون<br>3- اضغط بدء التسجيل - سينتهي لما تضغط إيقاف</div>
+<div style="font-size:12px;color:#7a9bbf;margin-top:8px">⚠️ افتح في Chrome وليس داخل واتساب. في واتساب: النقاط الثلاثة ← فتح في المتصفح</div>
+</div>
+
+<div class="card"><h3>👁️ المعاينة النهائية</h3><canvas id="c" width="720" height="900"></canvas><div id="debug" style="text-align:center;font-size:12px;color:#ffc107;margin-top:6px">بانتظار تشغيل الكاميرا...</div></div>
+</div>
+
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+<script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const W=1080,H=1350,GOLD='#D4AF37';
+let CW=720,S=CW/W;
+const cv=$('c'), mctx=cv.getContext('2d',{alpha:false});
+const sc=document.createElement('canvas'); sc.width=CW; sc.height=CW*H/W; const sctx=sc.getContext('2d');
+let x=mctx;
+const camEl=$('realCam'), statusEl=$('status'), timerEl=$('timer');
+let camStream=null, facing='user', camReady=false, camZoom=1, dirty=true;
+let isRecording=false, isPaused=false, recorder=null, chunks=[], stream=null, timerInt=null, startTime=0, pausedTotal=0, pauseStart=0, lastDraw=0, cdVal=0;
+let ffmpeg=null;
+const { fetchFile } = FFmpegUtil;
+
+async function loadFFmpeg(){
+  if(ffmpeg) return ffmpeg;
+  setStatus('busy','⏳ جاري تحميل محول الفيديو (قد يستغرق بعض الوقت)...');
+  ffmpeg=new FFmpeg();
+  ffmpeg.on('log',({message})=>console.log(message));
+  const baseURL='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
+  await ffmpeg.load({
+    coreURL: await FFmpegUtil.toBlobURL(`${baseURL}/ffmpeg-core.js`,'text/javascript'),
+    wasmURL: await FFmpegUtil.toBlobURL(`${baseURL}/ffmpeg-core.wasm`,'application/wasm'),
+  });
+  return ffmpeg;
+}
+async function convertToMp4(webmBlob){
+  try{
+    const ff=await loadFFmpeg();
+    setStatus('busy','⏳ جاري تحويل الفيديو إلى MP4 المتوافق مع واتساب...');
+    await ff.writeFile('input.webm', await fetchFile(webmBlob));
+    await ff.exec(['-i','input.webm','-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','output.mp4']);
+    const data=await ff.readFile('output.mp4');
+    await ff.deleteFile('input.webm'); await ff.deleteFile('output.mp4');
+    return new Blob([data.buffer],{type:'video/mp4'});
+  }catch(err){ throw new Error('فشل تحويل الفيديو إلى MP4.'); }
+}
+function setStatus(cls,msg){statusEl.className='status '+cls; statusEl.innerHTML=msg;}
+function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.lineTo(a+w-r,b);x.quadraticCurveTo(a+w,b,a+w,b+r);x.lineTo(a+w,b+h-r);x.quadraticCurveTo(a+w,b+h,a+w-r,b+h);x.lineTo(a+r,b+h);x.quadraticCurveTo(a,b+h,a,b+h-r);x.lineTo(a,b+r);x.quadraticCurveTo(a,b,a+r,b);x.closePath();}
+
+// --- الشعار الجديد الذهبي الملتوي مثل الجزيرة ---
+function drawAjeLogo(cx, cy, scale){
+  x.save();
+  x.textAlign='center'; x.textBaseline='middle'; x.direction='rtl';
+  x.shadowColor='rgba(212,175,55,0.7)'; x.shadowBlur=10;
+  x.fillStyle=GOLD;
+  x.font='700 ' + Math.round(68*scale) + 'px "Aref Ruqaa", "Amiri", serif';
+  x.fillText('أجه آجمار', cx, cy - 14*scale);
+  x.shadowBlur=0;
+  x.strokeStyle=GOLD; x.lineWidth=2*scale;
+  x.beginPath(); x.moveTo(cx-70*scale, cy+24*scale); x.quadraticCurveTo(cx, cy+38*scale, cx+70*scale, cy+24*scale); x.stroke();
+  x.fillStyle='#fff';
+  x.font='700 ' + Math.round(20*scale) + 'px Cairo, sans-serif';
+  x.direction='ltr';
+  x.fillText('AJE AJMAR', cx, cy+50*scale);
+  x.restore();
+}
+function logoTopRight(){
+  // فوق على اليمين - بدون مربع، مثل الجزيرة
+  drawAjeLogo(W-170, 95, 1.25);
+}
+function wrap(text,maxW,fs){
+  x.font='900 '+fs+'px Cairo, sans-serif';
+  let words=text.split(/\s+/).filter(Boolean),lines=[],cur='';
+  for(let w of words){let t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}
+  if(cur)lines.push(cur);return lines;
+}
+function renderStatic(){
+  x=sctx; x.setTransform(S,0,0,S,0,0); x.clearRect(0,0,W,H);
+  x.fillStyle='#0A1E5A';x.fillRect(0,0,W,H);
+  x.fillStyle='#000';x.fillRect(0,0,W,1015);
+  let ny=1015,nh=247;
+  x.fillStyle='#0A1E5A';x.fillRect(0,ny,W,nh);
+  x.fillStyle=GOLD;x.fillRect(W/2-110,ny+18,220,4);
+  let h1=$('fullText').value.slice(0,140).trim(),fs=54,lines=[];
+  if(h1){
+    for(fs=54;fs>=38;fs-=2){lines=wrap(h1,980,fs);if(lines.length<=3)break;}
+    if(lines.length>3)lines=lines.slice(0,3);
+    let lh=fs*1.35,top=ny+42+(nh-42-lines.length*lh)/2+lh/2;
+    x.font='900 '+fs+'px Cairo, sans-serif';x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+    lines.forEach((l,i)=>{
+      x.fillStyle='#fff';
+      x.fillText(l,W/2,top+i*lh);
+    });
+  }
+  let fy=H-88;
+  x.fillStyle='#0A1E5A';x.fillRect(0,fy,W,88);
+  x.fillStyle=GOLD;x.fillRect(0,fy,W,3);
+  // أيقونات ذهبية
+  function circ(cx,cy,txt){
+    x.beginPath();x.arc(cx,cy,30,0,Math.PI*2);x.fillStyle='rgba(212,175,55,0.12)';x.fill();
+    x.strokeStyle=GOLD; x.lineWidth=2; x.stroke();
+    x.fillStyle='#fff';x.font='900 38px Arial';x.textAlign='center';x.textBaseline='middle';x.direction='ltr';x.fillText(txt,cx,cy+2);
+  }
+  circ(60,fy+44,'f');
+  circ(135,fy+44,'X');
+  // انستغرام - دائرة ذهبية
+  x.beginPath();x.arc(210,fy+44,30,0,Math.PI*2);x.fillStyle='rgba(212,175,55,0.12)';x.fill();x.strokeStyle=GOLD;x.lineWidth=2;x.stroke();
+  x.strokeStyle='#fff';x.lineWidth=2.5;rr(195,fy+29,30,30,8);x.stroke();x.beginPath();x.arc(210,fy+44,7,0,Math.PI*2);x.stroke();
+  x.font='900 38px Cairo, sans-serif';x.direction='ltr';x.textAlign='left';x.textBaseline='middle';x.fillStyle='#fff';x.fillText($('phoneText').value||'26361821',265,fy+46);
+  x.setTransform(1,0,0,1,0,0);x=mctx;
+}
+const IX=0,IY=0,IW=W,IH=1015;
+function draw(){
+  if(dirty){dirty=false;renderStatic();}
+  x=mctx;x.setTransform(1,0,0,1,0,0);x.drawImage(sc,0,0);
+  x.setTransform(S,0,0,S,0,0);
+  if(camReady&&camEl.readyState>=2&&camEl.videoWidth>0){
+    if(camEl.paused)camEl.play().catch(()=>{});
+    const vw=camEl.videoWidth,vh=camEl.videoHeight,ta=IW/IH,va=vw/vh;
+    let sw=vw,sh=vh,sx=0,sy=0;
+    if(va>ta){sw=vh*ta;sx=(vw-sw)/2;}else{sh=vw/ta;sy=(vh-sh)/2;}
+    if(camZoom>1){sx+=sw*(1-1/camZoom)/2;sy+=sh*(1-1/camZoom)/2;sw/=camZoom;sh/=camZoom;}
+    x.save();x.beginPath();x.rect(IX,IY,IW,IH);x.clip();
+    try{x.drawImage(camEl,sx,sy,sw,sh,IX,IY,IW,IH);}catch(e){}
+    x.restore();
+    $('debug').textContent=isRecording?'🔴 يصور الآن مباشرة - الكاميرا تتحرك ✅':'الكاميرا تعمل ✅ - اضغط تسجيل';
+  }else{
+    x.fillStyle='#7a9bbf';x.font='900 44px Cairo, sans-serif';x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+    x.fillText('🎥 اضغط تشغيل الكاميرا في الأعلى',W/2,500);
+  }
+  if(isPaused){
+    x.save();x.beginPath();x.rect(IX,IY,IW,IH);x.clip();x.fillStyle='rgba(0,0,0,.55)';x.fillRect(IX,IY,IW,IH);x.restore();
+    x.fillStyle='#ffc107';x.font='900 70px Cairo, sans-serif';x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.fillText('⏸️ إيقاف مؤقت',W/2,500);
+  }
+  if(cdVal>0){
+    x.save();x.beginPath();x.rect(IX,IY,IW,IH);x.clip();x.fillStyle='rgba(0,0,0,.5)';x.fillRect(IX,IY,IW,IH);x.restore();
+    x.fillStyle='#fff';x.font='900 300px Cairo, sans-serif';x.direction='ltr';x.textAlign='center';x.textBaseline='middle';x.fillText(cdVal,W/2,500);
+  }
+  logoTopRight();
+  x.setTransform(1,0,0,1,0,0);
+}
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(ts-lastDraw<33)return; lastDraw=ts; draw();
+  if(isRecording&&!isPaused&&stream){const tr=stream.getVideoTracks()[0]; if(tr&&tr.requestFrame)tr.requestFrame();}
+}
+requestAnimationFrame(loop);
+['fullText','phoneText'].forEach(id=>$(id).addEventListener('input',()=>dirty=true));
+(async()=>{try{await Promise.all([document.fonts.load('700 70px "Aref Ruqaa"','أجه آجمار'),document.fonts.load('900 50px Cairo','أجه آجمار')]);}catch(e){} dirty=true;})();
+let actx=null, gainNode=null, audioDest=null, boost=3;
+function setupAudio(){
+  try{
+    if(actx){ try{actx.close();}catch(e){} }
+    actx=new (window.AudioContext||window.webkitAudioContext)();
+    const src=actx.createMediaStreamSource(camStream);
+    gainNode=actx.createGain(); gainNode.gain.value=boost;
+    const comp=actx.createDynamicsCompressor();
+    comp.threshold.value=-18; comp.knee.value=20; comp.ratio.value=6;
+    comp.attack.value=0.003; comp.release.value=0.2;
+    audioDest=actx.createMediaStreamDestination();
+    src.connect(gainNode); gainNode.connect(comp); comp.connect(audioDest);
+  }catch(e){ audioDest=null; }
+}
+$('micVol').addEventListener('input',e=>{
+  boost=parseFloat(e.target.value); $('volVal').textContent=boost.toFixed(1)+'×';
+  if(gainNode) gainNode.gain.value=boost;
+});
+async function startCam(f){
+  try{
+    if(camStream)camStream.getTracks().forEach(t=>t.stop());
+    setStatus('busy','⏳ جاري تشغيل الكاميرا...');
+    camStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:f,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:25,max:30}},
+      audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}
+    });
+    camEl.srcObject=camStream; camEl.muted=true; await camEl.play();
+    setupAudio();
+    camReady=true; facing=f;
+    camEl.className=f==='user'?'':'back';
+    setStatus('ok','✅ الكاميرا جاهزة - اضغط بدء التسجيل');
+  }catch(err){
+    setStatus('err','⚠️ لم يسمح بالكاميرا: '+err.message+'<br>افتح في Chrome واسمح بالكاميرا والميكروفون');
+    camReady=false;
+  }
+}
+$('btnCamOn').addEventListener('click',()=>startCam(facing));
+$('btnSwitch').addEventListener('click',()=>{ if(!camReady)return; if(isRecording){setStatus('err','⚠️ لا تبدل أثناء التسجيل');return;} startCam(facing==='user'?'environment':'user'); });
+$('camZoom').addEventListener('input',e=>{camZoom=parseFloat(e.target.value);$('zoomVal').textContent=camZoom.toFixed(1)+'×';});
+function startTimer(){ startTime=Date.now(); pausedTotal=0; timerEl.classList.add('show'); timerInt=setInterval(()=>{ if(isPaused)return; const s=Math.floor((Date.now()-startTime-pausedTotal)/1000); timerEl.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); },500); }
+function stopTimer(){ clearInterval(timerInt); timerEl.classList.remove('show'); }
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function stopRecording(){
+  if(!isRecording)return;
+  setStatus('busy','⏳ جاري تجهيز الفيديو... انتظر قليلاً');
+  try{ if(recorder&&recorder.state!=='inactive')recorder.stop(); }catch(e){}
+}
+$('btnStart').addEventListener('click',async()=>{
+  if(isRecording)return;
+  if(!camReady){setStatus('err','⚠️ شغل الكاميرا أولاً');return;}
+  if(actx&&actx.state==='suspended')await actx.resume();
+  try{
+    if($('optCD').checked){
+      $('count').classList.add('show');
+      for(cdVal=3;cdVal>0;cdVal--){$('count').textContent=cdVal;await sleep(800);}
+      cdVal=0;$('count').classList.remove('show');
+    }
+    draw();
+    stream=cv.captureStream(25);
+    let tracks=[...stream.getVideoTracks()];
+    const at=audioDest?audioDest.stream.getAudioTracks():camStream.getAudioTracks();
+    if(at.length)tracks.push(at[0]);
+    let mime=''; const list=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'];
+    for(const m of list){ if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m)){mime=m;break;} }
+    const opts={videoBitsPerSecond:2500000,audioBitsPerSecond:128000}; if(mime)opts.mimeType=mime;
+    recorder=new MediaRecorder(new MediaStream(tracks),opts);
+    chunks=[]; recorder.ondataavailable=e=>{ if(e.data&&e.data.size>0)chunks.push(e.data); };
+    recorder.onstop=async()=>{
+      stopTimer(); isRecording=false; isPaused=false;
+      if(!chunks.length){ setStatus('err','⚠️ لم يتم التسجيل - حاول في Chrome'); $('btnStart').style.display='block'; $('btnStop').style.display='none'; $('btnPause').style.display='none'; return; }
+      let blob=new Blob(chunks,{type:mime||'video/webm'});
+      let finalMime=mime||'video/webm';
+      if(finalMime.includes('webm')||!finalMime.includes('mp4')){
+        try{ blob=await convertToMp4(blob); finalMime='video/mp4'; }catch(convErr){
+          setStatus('err','⚠️ '+convErr.message+' - تم توفير الملف الأصلي (WebM) للتحميل');
+          window._lastBlob=blob; window._lastMime=finalMime;
+          $('btnDownload').style.display='block'; $('btnStart').style.display='block'; $('btnStop').style.display='none'; $('btnPause').style.display='none';
+          return;
+        }
+      }
+      window._lastBlob=blob; window._lastMime=finalMime;
+      const sizeMB=(blob.size/1048576).toFixed(1);
+      setStatus('ok',`✅ تم التصوير كاملاً - ${sizeMB} MB - صيغة ${finalMime.includes('mp4')?'MP4 (متوافقة مع واتساب)':'أخرى'} - اضغط تحميل`);
+      $('btnDownload').style.display='block'; $('btnStart').style.display='block'; $('btnStop').style.display='none'; $('btnPause').style.display='none';
+    };
+    recorder.start(500);
+    isRecording=true; isPaused=false; startTimer();
+    try{ if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){}
+    $('btnStart').style.display='none'; $('btnStop').style.display='block'; $('btnPause').style.display='block'; $('btnDownload').style.display='none';
+    setStatus('busy','🔴 يصور الآن مباشرة... اضغط إيقاف عند الانتهاء');
+  }catch(err){ setStatus('err','⚠️ فشل التسجيل: '+err.message); }
+});
+$('btnPause').addEventListener('click',()=>{
+  if(!isRecording)return;
+  if(!isPaused){
+    isPaused=true; pauseStart=Date.now();
+    try{recorder.pause();}catch(e){}
+    $('btnPause').textContent='▶️ استئناف';
+    setStatus('busy','⏸️ إيقاف مؤقت - اضغط استئناف');
+  }else{
+    isPaused=false; pausedTotal+=Date.now()-pauseStart;
+    try{recorder.resume();}catch(e){}
+    $('btnPause').textContent='⏸️ إيقاف مؤقت';
+    setStatus('busy','🔴 يصور الآن...');
+  }
+});
+$('btnStop').addEventListener('click',stopRecording);
+$('btnDownload').addEventListener('click',()=>{
+  const blob=window._lastBlob; if(!blob)return;
+  let ext='webm';
+  if((window._lastMime||'').includes('mp4')) ext='mp4';
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='aje_live_'+Date.now()+'.'+ext; a.click();
+  setStatus('ok','✅ تم التحميل');
+});
+window.addEventListener('beforeunload',e=>{ if(isRecording){e.preventDefault();e.returnValue='التصوير جارٍ';} });
+</script>
+</body>
+</html>
